@@ -8,7 +8,7 @@ En ligne : https://idiasila2015-web.github.io/outils-gratuits/ (dépôt public `
 | Page | Outil |
 |---|---|
 | `index.html` | accueil, liste des outils |
-| `facturx.html` | **FactureX en ligne** (gratuit) : formulaire → facture Factur-X (PDF/A-3b + XML CII EN 16931) fabriquée dans le navigateur ; une facture à la fois, ligne « créée gratuitement avec FactureX en ligne » en bas du PDF ; XML seul possible |
+| `facturx.html` | **FactureX en ligne** (gratuit) : formulaire → facture Factur-X (PDF/A-3b + XML CII EN 16931) fabriquée dans le navigateur ; une facture à la fois, ligne « créée gratuitement avec FactureX en ligne » en bas du PDF ; XML seul possible ; bloc « On crée vos factures pour vous » (service Payhip : Mise en route 29 € njPKY, Lot de 30 factures 15 € YC83G) et lien vers le tuto vidéo |
 | `tva.html` | HT ↔ TTC (20 / 10 / 5,5 / 2,1 / 0 %), marge, taux de marge, taux de marque, prix pour un taux de marque visé |
 | `siren.html` | clé de Luhn SIREN / SIRET (exception La Poste), numéro de TVA FR (clé = (12 + 3 × (SIREN mod 97)) mod 97), contrôle d'un n° de TVA |
 | `mentions-facture.html` | mentions obligatoires selon le statut et le client, avec les 4 nouvelles mentions de la facture électronique |
