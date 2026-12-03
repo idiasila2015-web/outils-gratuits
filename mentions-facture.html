@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mentions obligatoires sur une facture en 2026 (liste selon votre statut) | Mondo Facto</title>
+<meta name="description" content="Liste gratuite des mentions obligatoires d'une facture en France selon votre statut (micro-entreprise, entreprise individuelle, société) et votre client, avec les nouvelles mentions de la facture électronique 2026-2027.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/mentions-facture.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Mentions obligatoires d'une facture</h1>
+<p class="chapo">Choisissez votre situation : la liste s'adapte. Les nouvelles mentions de la facture électronique sont signalées.</p>
+<div class="carte">
+  <div class="grille">
+    <div><label for="statut">Vous êtes…</label>
+      <select id="statut">
+        <option value="micro">micro-entrepreneur sans TVA (franchise en base)</option>
+        <option value="ei">entrepreneur individuel qui facture la TVA</option>
+        <option value="societe">une société (SARL, SAS, EURL…)</option>
+      </select></div>
+    <div><label for="client">Votre client est…</label>
+      <select id="client">
+        <option value="pro">une entreprise en France</option>
+        <option value="part">un particulier</option>
+      </select></div>
+  </div>
+</div>
+<div class="carte"><h2 style="margin-top:0">Votre facture doit indiquer</h2><ul class="coche" id="liste"></ul></div>
+<p class="note">Les mentions marquées « nouveau 2026 » arrivent avec la facture électronique : d'abord pour les grandes
+  entreprises et les ETI (1er septembre 2026), puis pour les PME et micro-entreprises (1er septembre 2027). Liste générale,
+  vérifiée le 03/12/2026 ; d'autres mentions s'ajoutent dans certains cas (auto-liquidation, éco-participation, centre de
+  gestion agréé…). Référence officielle :
+  <a href="https://entreprendre.service-public.fr/vosdroits/F31808" rel="noopener">service-public.fr — facturation</a>.</p>
+
+<h2>La facture électronique en bref</h2>
+<ul class="liste">
+  <li><strong>1er septembre 2026</strong> : toutes les entreprises doivent pouvoir <strong>recevoir</strong> des factures électroniques ;
+    les grandes entreprises et les ETI doivent aussi en <strong>émettre</strong>.</li>
+  <li><strong>1er septembre 2027</strong> : les PME, TPE et micro-entreprises doivent à leur tour <strong>émettre</strong> leurs
+    factures entre entreprises sous forme électronique.</li>
+  <li>Les factures passent par une <strong>plateforme agréée</strong> (PA), dans un format structuré : Factur-X, UBL ou CII.
+    Un simple PDF envoyé par e-mail ne suffira plus entre entreprises.</li>
+</ul>
+<div id="encart"></div>
+</main>
+<script src="commun.js"></script>
+<script>
+entete(); pied();
+document.getElementById("encart").innerHTML = encart(["facturx_gratuit", "facturx", "factures"]);
+const L = (texte, neuf) => ({ texte, neuf });
+function liste(statut, client) {
+  const pro = client === "pro", m = [];
+  m.push(L("La date d'émission de la facture."));
+  m.push(L("Un numéro de facture unique, basé sur une séquence chronologique et continue (sans trou)."));
+  m.push(L("La date de la vente ou de la prestation (jour de la livraison ou de la fin de la prestation)."));
+  if (statut === "societe") {
+    m.push(L("Votre dénomination sociale, la forme juridique (SARL, SAS…) et le montant du capital social."));
+    m.push(L("L'adresse du siège social et votre numéro SIREN."));
+  } else {
+    m.push(L("Votre nom et prénom, précédés ou suivis de « Entrepreneur individuel » ou « EI », votre adresse et votre numéro SIREN."));
+  }
+  if (statut !== "micro") m.push(L(pro ? "Votre numéro de TVA intracommunautaire, et celui du client s'il est redevable de la TVA (pas obligatoire pour une facture de 150 € HT ou moins)."
+                                       : "Votre numéro de TVA intracommunautaire (pas obligatoire pour une facture de 150 € HT ou moins)."));
+  m.push(L(pro ? "Le nom de l'entreprise cliente (nom complet ou dénomination sociale)." : "Le nom complet et l'adresse du client (et son adresse de facturation si elle est différente)."));
+  if (pro) {
+    m.push(L("Le numéro du bon de commande, si le client en a établi un."));
+    m.push(L("Le numéro SIREN du client.", true));
+    m.push(L("L'adresse de livraison des biens, si elle est différente de l'adresse du client.", true));
+    m.push(L("La nature des opérations : livraisons de biens, prestations de services, ou les deux.", true));
+    if (statut !== "micro") m.push(L("La mention « Option pour le paiement de la taxe d'après les débits », si vous avez choisi cette option.", true));
+  }
+  m.push(L("Pour chaque produit ou service : la désignation précise, la quantité et le prix unitaire hors taxes (pour une prestation : matériaux fournis et main-d'œuvre)."));
+  m.push(L("Les majorations éventuelles (transport, emballage) et les réductions acquises (rabais, remise, ristourne)."));
+  if (statut === "micro") {
+    m.push(L("La somme totale à payer et la mention « TVA non applicable, art. 293 B du code général des impôts »."));
+  } else {
+    m.push(L("Le taux de TVA applicable à chaque ligne, la somme totale hors taxes et toutes taxes comprises."));
+  }
+  m.push(L("La date à laquelle le paiement doit être fait et les conditions d'escompte (sinon : « Escompte pour paiement anticipé : néant »)."));
+  m.push(L("Le taux des pénalités de retard."));
+  if (pro) m.push(L("La mention de l'indemnité forfaitaire de 40 € pour frais de recouvrement en cas de retard de paiement."));
+  else m.push(L("Pour certains biens (électroménager, informatique, téléphonie, jouets, meubles…) : l'existence et la durée de la garantie légale de conformité (au moins 2 ans)."));
+  m.push(L("Si vous avez une activité artisanale : les références de votre assurance professionnelle (assureur, couverture géographique)."));
+  return m;
+}
+function maj() {
+  const m = liste(document.getElementById("statut").value, document.getElementById("client").value);
+  document.getElementById("liste").innerHTML = m.map(x => `<li${x.neuf ? ' class="neuf"' : ""}>${x.texte}</li>`).join("");
+}
+document.querySelectorAll("select").forEach(s => s.addEventListener("change", maj));
+maj();
+</script>
+</body>
+</html>

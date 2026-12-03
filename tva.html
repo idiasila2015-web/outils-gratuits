@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcul TVA HT TTC et calcul de marge en ligne (gratuit) | Mondo Facto</title>
+<meta name="description" content="Calculateur gratuit : passer du HT au TTC ou du TTC au HT avec les taux de TVA français (20 %, 10 %, 5,5 %, 2,1 %), et calculer sa marge, son taux de marge et son taux de marque.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tva.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Calcul de TVA : HT ↔ TTC</h1>
+<p class="chapo">Tapez un montant, choisissez le taux : le reste se calcule tout seul.</p>
+<div class="carte">
+  <div class="grille">
+    <div><label for="montant">Montant (€)</label><input id="montant" inputmode="decimal" value="100"></div>
+    <div><label for="sens">Ce montant est…</label>
+      <select id="sens"><option value="ht">hors taxes (HT)</option><option value="ttc">toutes taxes comprises (TTC)</option></select></div>
+    <div><label for="taux">Taux de TVA</label>
+      <select id="taux"><option value="20">20 % (taux normal)</option><option value="10">10 % (taux intermédiaire)</option>
+        <option value="5.5">5,5 % (taux réduit)</option><option value="2.1">2,1 % (taux particulier)</option>
+        <option value="0">0 % (franchise en base)</option></select></div>
+  </div>
+  <div class="resultat"><table>
+    <tr><td>Montant HT</td><td id="r_ht"></td></tr>
+    <tr><td>TVA</td><td id="r_tva"></td></tr>
+    <tr><td>Montant TTC</td><td id="r_ttc"></td></tr></table></div>
+  <p class="note">L'erreur classique : enlever 20 % à un prix TTC. Pour 120 € TTC, le HT est 120 ÷ 1,20 = 100 €, et non 96 €.</p>
+</div>
+
+<h2>Calcul de marge</h2>
+<div class="carte">
+  <div class="grille">
+    <div><label for="achat">Prix d'achat HT (€)</label><input id="achat" inputmode="decimal" value="60"></div>
+    <div><label for="vente">Prix de vente HT (€)</label><input id="vente" inputmode="decimal" value="100"></div>
+  </div>
+  <div class="resultat"><table>
+    <tr><td>Marge (vente − achat)</td><td id="r_marge"></td></tr>
+    <tr><td>Taux de marge (marge ÷ prix d'achat)</td><td id="r_tmarge"></td></tr>
+    <tr><td>Taux de marque (marge ÷ prix de vente)</td><td id="r_tmarque"></td></tr>
+    <tr><td>Coefficient multiplicateur (vente ÷ achat)</td><td id="r_coef"></td></tr></table></div>
+</div>
+
+<h2>Prix de vente pour un taux de marque visé</h2>
+<div class="carte">
+  <div class="grille">
+    <div><label for="achat2">Prix d'achat HT (€)</label><input id="achat2" inputmode="decimal" value="60"></div>
+    <div><label for="vise">Taux de marque visé (%)</label><input id="vise" inputmode="decimal" value="40"></div>
+  </div>
+  <div class="resultat"><table>
+    <tr><td>Prix de vente HT à pratiquer</td><td id="r_pv"></td></tr>
+    <tr><td>Prix de vente TTC (TVA 20 %)</td><td id="r_pvttc"></td></tr></table></div>
+</div>
+
+<h2>Les taux de TVA en France</h2>
+<ul class="liste">
+  <li><strong>20 %</strong> : taux normal, la plupart des biens et services.</li>
+  <li><strong>10 %</strong> : taux intermédiaire (par exemple restauration, certains travaux dans le logement, transports de voyageurs).</li>
+  <li><strong>5,5 %</strong> : taux réduit (par exemple la plupart des produits alimentaires, les livres).</li>
+  <li><strong>2,1 %</strong> : taux particulier (par exemple certains médicaments remboursables, la presse).</li>
+  <li><strong>Franchise en base</strong> : pas de TVA facturée, mention « TVA non applicable, art. 293 B du CGI ».</li>
+</ul>
+<p class="note">Le taux dépend du produit ou du service exact : vérifiez sur
+  <a href="https://www.economie.gouv.fr/cedef/les-fiches-pratiques/quels-sont-les-taux-de-tva-en-vigueur-en-france-et-dans-lunion" rel="noopener">economie.gouv.fr</a>
+  . Sans texte prévoyant un taux réduit, c'est le taux normal de 20 % qui s'applique.</p>
+<div id="encart"></div>
+</main>
+<script src="commun.js"></script>
+<script>
+entete(); pied();
+document.getElementById("encart").innerHTML = encart(["factures", "facturx_gratuit"]);
+const $ = id => document.getElementById(id);
+function calcul() {
+  const m = nombre($("montant").value), t = nombre($("taux").value) / 100;
+  const ht = $("sens").value === "ht" ? m : m / (1 + t);
+  $("r_ht").textContent = euros(ht); $("r_tva").textContent = euros(ht * t); $("r_ttc").textContent = euros(ht * (1 + t));
+  const a = nombre($("achat").value), v = nombre($("vente").value), mg = v - a;
+  $("r_marge").textContent = euros(mg); $("r_tmarge").textContent = pct(mg / a * 100);
+  $("r_tmarque").textContent = pct(mg / v * 100); $("r_coef").textContent = isFinite(v / a) ? (v / a).toLocaleString("fr-FR", { maximumFractionDigits: 3 }) : "—";
+  const a2 = nombre($("achat2").value), tm = nombre($("vise").value) / 100, pv = tm < 1 ? a2 / (1 - tm) : NaN;
+  $("r_pv").textContent = euros(pv); $("r_pvttc").textContent = euros(pv * 1.2);
+}
+document.querySelectorAll("input, select").forEach(e => e.addEventListener("input", calcul));
+calcul();
+</script>
+</body>
+</html>

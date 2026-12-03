@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vérifier un numéro SIREN ou SIRET et calculer le numéro de TVA intracommunautaire | Mondo Facto</title>
+<meta name="description" content="Outil gratuit : vérifiez qu'un numéro SIREN (9 chiffres) ou SIRET (14 chiffres) est valide grâce à sa clé de contrôle, et obtenez le numéro de TVA intracommunautaire français correspondant.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/siren.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Vérifier un SIREN ou un SIRET</h1>
+<p class="chapo">Collez un numéro (les espaces sont acceptés) : l'outil contrôle la clé et donne le numéro de TVA intracommunautaire.</p>
+<div class="carte">
+  <label for="num">Numéro SIREN (9 chiffres) ou SIRET (14 chiffres)</label>
+  <input id="num" inputmode="numeric" autocomplete="off" placeholder="Exemple : 732 829 320">
+  <div id="etat"></div>
+  <div class="resultat" id="detail"></div>
+</div>
+
+<h2>Vérifier un numéro de TVA intracommunautaire français</h2>
+<div class="carte">
+  <label for="tva">Numéro de TVA (FR + 11 caractères)</label>
+  <input id="tva" autocomplete="off" placeholder="Exemple : FR44 732829320">
+  <div id="etat_tva"></div>
+</div>
+
+<h2>Comment ça marche ?</h2>
+<ul class="liste">
+  <li>Le <strong>SIREN</strong> identifie l'entreprise (9 chiffres). Le <strong>SIRET</strong> identifie un établissement :
+    SIREN + 5 chiffres (NIC), soit 14 chiffres.</li>
+  <li>Le dernier chiffre est une <strong>clé de contrôle</strong> (algorithme de Luhn) : une faute de frappe sur un chiffre est
+    presque toujours détectée.</li>
+  <li>Le <strong>numéro de TVA intracommunautaire</strong> français s'écrit FR + clé à 2 chiffres + SIREN. La clé vaut
+    (12 + 3 × (SIREN modulo 97)) modulo 97.</li>
+  <li>Avec la facture électronique, le <strong>SIREN du client</strong> devient une mention obligatoire : vérifiez les numéros
+    de votre fichier clients dès maintenant.</li>
+</ul>
+<p class="note">Un numéro valide n'est pas forcément attribué ni actif : pour savoir à qui il appartient, consultez
+  l'<a href="https://annuaire-entreprises.data.gouv.fr/" rel="noopener">Annuaire des entreprises</a> (site officiel) et, pour la TVA,
+  le service européen <a href="https://ec.europa.eu/taxation_customs/vies/" rel="noopener">VIES</a>.</p>
+<div id="encart"></div>
+</main>
+<script src="commun.js"></script>
+<script>
+entete(); pied();
+document.getElementById("encart").innerHTML = encart(["facturx_gratuit", "facturx"]);
+const $ = id => document.getElementById(id);
+function luhn(s) {
+  let somme = 0;
+  for (let i = 0; i < s.length; i++) {
+    let c = +s[s.length - 1 - i];
+    if (i % 2) { c *= 2; if (c > 9) c -= 9; }
+    somme += c;
+  }
+  return somme % 10 === 0;
+}
+// Exception connue : les établissements de La Poste (SIREN 356000000) ont une règle propre (somme des chiffres multiple de 5).
+function siretValide(s) {
+  if (s.startsWith("356000000") && s !== "35600000000048") return [...s].reduce((a, c) => a + +c, 0) % 5 === 0;
+  return luhn(s);
+}
+const cleTva = siren => String((12 + 3 * (Number(siren) % 97)) % 97).padStart(2, "0");
+function etat(id, ok, texte) { $(id).innerHTML = `<div class="etat ${ok ? "ok" : "ko"}">${texte}</div>`; }
+$("num").addEventListener("input", () => {
+  const s = $("num").value.replace(/[\s.\-]/g, "");
+  $("detail").innerHTML = "";
+  if (!s) { $("etat").innerHTML = ""; return; }
+  if (!/^\d+$/.test(s)) return etat("etat", false, "Le numéro ne doit contenir que des chiffres.");
+  if (s.length === 9) {
+    if (!luhn(s)) return etat("etat", false, "SIREN non valide : la clé de contrôle ne correspond pas (faute de frappe ?).");
+    etat("etat", true, "SIREN valide (clé de contrôle correcte).");
+    $("detail").innerHTML = `<table><tr><td>SIREN</td><td>${s.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3")}</td></tr>
+      <tr><td>N° de TVA intracommunautaire</td><td>FR${cleTva(s)} ${s}</td></tr></table>`;
+  } else if (s.length === 14) {
+    if (!siretValide(s)) return etat("etat", false, "SIRET non valide : la clé de contrôle ne correspond pas (faute de frappe ?).");
+    const siren = s.slice(0, 9), sirenOk = luhn(siren);
+    etat("etat", true, "SIRET valide (clé de contrôle correcte).");
+    $("detail").innerHTML = `<table><tr><td>SIREN (entreprise)</td><td>${siren.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3")}${sirenOk ? "" : " (clé SIREN incorrecte)"}</td></tr>
+      <tr><td>NIC (établissement)</td><td>${s.slice(9)}</td></tr>
+      <tr><td>N° de TVA intracommunautaire</td><td>FR${cleTva(siren)} ${siren}</td></tr></table>`;
+  } else {
+    etat("etat", false, `${s.length} chiffre(s) : un SIREN en a 9, un SIRET 14.`);
+  }
+});
+$("tva").addEventListener("input", () => {
+  const t = $("tva").value.replace(/[\s.\-]/g, "").toUpperCase();
+  if (!t) { $("etat_tva").innerHTML = ""; return; }
+  const m = t.match(/^FR(\d{2})(\d{9})$/);
+  if (!m) return etat("etat_tva", false, "Format attendu : FR + 2 chiffres + SIREN (9 chiffres). Les clés en lettres (rares) ne sont pas vérifiées ici.");
+  if (!luhn(m[2])) return etat("etat_tva", false, "Le SIREN contenu dans ce numéro n'est pas valide.");
+  if (cleTva(m[2]) !== m[1]) return etat("etat_tva", false, `Clé incorrecte : pour ce SIREN, le numéro devrait être FR${cleTva(m[2])} ${m[2]}.`);
+  etat("etat_tva", true, "Numéro de TVA cohérent (clé et SIREN corrects).");
+});
+</script>
+</body>
+</html>

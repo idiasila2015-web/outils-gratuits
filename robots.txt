@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://idiasila2015-web.github.io/outils-gratuits/sitemap.xml
