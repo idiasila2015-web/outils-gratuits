@@ -6,6 +6,7 @@
 <title>Mentions obligatoires sur une facture en 2026 (liste selon votre statut) | Mondo Facto</title>
 <meta name="description" content="Liste gratuite des mentions obligatoires d'une facture en France selon votre statut (micro-entreprise, entreprise individuelle, société) et votre client, avec les nouvelles mentions de la facture électronique 2026-2027.">
 <link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/mentions-facture.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -48,7 +49,7 @@
 <script src="commun.js"></script>
 <script>
 entete(); pied();
-document.getElementById("encart").innerHTML = encart(["facturx_gratuit", "facturx", "factures"]);
+document.getElementById("encart").innerHTML = encart(["facturx_en_ligne", "facturx_web", "factures"]);
 const L = (texte, neuf) => ({ texte, neuf });
 function liste(statut, client) {
   const pro = client === "pro", m = [];

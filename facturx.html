@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer une facture Factur-X en ligne gratuitement (EN 16931) | Mondo Facto</title>
+<meta name="description" content="Créez gratuitement une facture électronique Factur-X (PDF/A-3 + XML EN 16931) en ligne, sans inscription : SIREN et TVA vérifiés, totaux calculés, mentions obligatoires. Rien n'est envoyé : tout se fait dans votre navigateur.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/facturx.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Créer une facture Factur-X en ligne</h1>
+<p class="chapo">Remplissez le formulaire : vous obtenez une <strong>vraie facture électronique Factur-X</strong> (PDF lisible + données XML
+  au profil EN 16931), prête pour la réforme. Gratuit, sans inscription, et <strong>rien n'est envoyé</strong> : la facture est
+  fabriquée dans votre navigateur.</p>
+
+<div id="formulaire"></div>
+
+<div class="carte">
+  <button type="button" class="bouton gros" id="creer">Créer ma facture Factur-X (PDF)</button>
+  <button type="button" class="bouton second" id="xml">Télécharger le XML seul</button>
+  <div id="etat" aria-live="polite"></div>
+  <p class="note" style="margin-top:12px">Version gratuite : une facture à la fois, avec une petite ligne « créée avec FactureX en ligne » en bas de page.
+    Besoin d'en faire beaucoup ? <a href="#pro">FactureX en ligne Pro</a> les crée toutes d'un coup depuis Excel, avec votre logo et sans cette ligne.</p>
+</div>
+
+<h2>Qu'est-ce qu'une facture Factur-X ?</h2>
+<p>Une Factur-X est un PDF normal, lisible par tout le monde, qui contient en plus un fichier XML avec les données de la facture
+  (vendeur, client, lignes, TVA, totaux). Les logiciels et les <strong>plateformes agréées</strong> lisent ce XML automatiquement :
+  plus de ressaisie. C'est l'un des trois formats acceptés par la réforme française de la facture électronique (avec UBL et CII).</p>
+<ul class="liste">
+  <li><strong>1er septembre 2026</strong> : toutes les entreprises doivent pouvoir <strong>recevoir</strong> des factures électroniques.</li>
+  <li><strong>1er septembre 2027</strong> : les PME, TPE et micro-entreprises doivent aussi les <strong>émettre</strong>.</li>
+  <li>La facture se dépose ensuite sur votre plateforme agréée, qui la transmet au client.</li>
+</ul>
+
+<h2>Ce que cet outil vérifie</h2>
+<ul class="coche">
+  <li>SIREN et numéro de TVA intracommunautaire (clé de contrôle), pour vous et pour votre client</li>
+  <li>Totaux HT, TVA par taux et TTC recalculés au centime</li>
+  <li>Mentions obligatoires : pénalités de retard, indemnité de 40 €, escompte, franchise de TVA (art. 293 B)</li>
+  <li class="neuf">Nouvelles mentions de la réforme : SIREN du client, nature de l'opération, option TVA sur les débits</li>
+  <li>XML au profil EN 16931 et PDF/A-3, le format attendu par les plateformes agréées</li>
+</ul>
+<p class="note">Les fichiers produits ont été contrôlés avec les validateurs libres de référence (Mustang pour les règles EN 16931
+  et françaises, veraPDF pour le PDF/A-3). Cet outil ne remplace pas votre plateforme agréée et ne donne pas de conseil fiscal :
+  en cas de doute, voyez <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F31808" rel="noopener">la fiche officielle</a>.</p>
+
+<h2 id="pro">Gratuit ou Pro ?</h2>
+<div class="carte">
+<table class="compare">
+  <tr><th></th><th>Gratuit (cette page)</th><th>Pro — 19 €</th></tr>
+  <tr><td>Factur-X EN 16931 contrôlée</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Factures à la fois</td><td>1</td><td>sans limite (Excel ou CSV → toutes en un ZIP)</td></tr>
+  <tr><td>Ligne « créée avec FactureX en ligne »</td><td>oui</td><td>non</td></tr>
+  <tr><td>Votre logo sur la facture</td><td>—</td><td>✓</td></tr>
+  <tr><td>Carnet de clients et d'articles</td><td>—</td><td>✓</td></tr>
+  <tr><td>Numérotation automatique</td><td>—</td><td>✓</td></tr>
+  <tr><td>Fonctionne sans Internet (Windows, Mac, Linux, Chromebook)</td><td>—</td><td>✓</td></tr>
+</table>
+<p><a class="bouton" id="lien_pro" href="https://payhip.com/b/x2pq1" rel="noopener">Obtenir FactureX en ligne Pro — 19 €</a></p>
+<p class="note">Paiement unique, pas d'abonnement. Pour Sage 100 et plusieurs sociétés, voyez aussi FactureX Pro et Cabinet dans la boutique.</p>
+</div>
+<div id="encart"></div>
+</main>
+<script src="commun.js"></script>
+<script src="lib/pdf-lib.min.js"></script>
+<script src="lib/fontkit.umd.min.js"></script>
+<script src="fx-moteur.js"></script>
+<script src="fx-formulaire.js"></script>
+<script>
+entete(); pied();
+document.getElementById("encart").innerHTML = encart(["facturx_web", "facturx"]);
+if (PRODUITS.facturx_web) document.getElementById("lien_pro").href = PRODUITS.facturx_web[2];
+const form = FXF.monter(document.getElementById("formulaire"), { pro: false });
+const etat = document.getElementById("etat");
+const MENTION = "Facture créée gratuitement avec FactureX en ligne — Mondo Facto";
+
+function afficher(ok, titre, items = []) {
+  etat.innerHTML = `<div class="etat ${ok ? "ok" : "ko"}">${titre}</div>` +
+    (items.length ? `<ul class="liste erreurs">${items.map(i => `<li>${FXF.esc(i)}</li>`).join("")}</ul>` : "");
+}
+
+async function creer(xmlSeul) {
+  const b = document.getElementById("creer"); b.disabled = true;
+  try {
+    const brute = FXF.lire();
+    const f = FX.normaliser(brute), pb = FX.controler(f);
+    if (pb.length) return afficher(false, "À corriger avant de créer la facture :", pb);
+    if (xmlSeul) {
+      FX.calculer(f);
+      FXF.telecharger(new TextEncoder().encode(FX.xmlCII(f)), (f.numero.replace(/[^0-9A-Za-z_-]/g, "_") || "facture") + "_factur-x.xml", "text/xml");
+      return afficher(true, "XML Factur-X (EN 16931) téléchargé.", FX.avertissements(f));
+    }
+    const r = await FX.fabriquer(brute, { mention: MENTION });
+    FXF.garderVendeur();
+    FXF.telecharger(r.pdf, r.nom);
+    afficher(true, `Facture ${r.f.numero} créée : ${r.nom} (${FX.euros(r.f.total_ttc)}). Déposez-la sur votre plateforme agréée.`,
+      r.avertissements.map(a => "Conseil : " + a));
+  } catch (e) {
+    afficher(false, "La facture n'a pas pu être créée :", [e.message]);
+  } finally { b.disabled = false; }
+}
+document.getElementById("creer").onclick = () => creer(false);
+document.getElementById("xml").onclick = () => creer(true);
+</script>
+</body>
+</html>

@@ -6,6 +6,7 @@
 <title>Calcul TVA HT TTC et calcul de marge en ligne (gratuit) | Mondo Facto</title>
 <meta name="description" content="Calculateur gratuit : passer du HT au TTC ou du TTC au HT avec les taux de TVA français (20 %, 10 %, 5,5 %, 2,1 %), et calculer sa marge, son taux de marge et son taux de marque.">
 <link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tva.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -69,7 +70,7 @@
 <script src="commun.js"></script>
 <script>
 entete(); pied();
-document.getElementById("encart").innerHTML = encart(["factures", "facturx_gratuit"]);
+document.getElementById("encart").innerHTML = encart(["facturx_en_ligne", "factures"]);
 const $ = id => document.getElementById(id);
 function calcul() {
   const m = nombre($("montant").value), t = nombre($("taux").value) / 100;
