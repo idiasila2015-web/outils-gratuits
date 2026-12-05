@@ -29,3 +29,7 @@ En ligne : https://idiasila2015-web.github.io/outils-gratuits/ (dépôt public `
 - Mentions vérifiées le 03/12/2026 sur la fiche officielle F31808 (entreprendre.service-public.gouv.fr) ; taux de TVA :
   economie.gouv.fr. Ne pas donner de conseil fiscal personnalisé : toujours renvoyer aux sites officiels.
 - Après une modification : mettre à jour `lastmod` dans `sitemap.xml`, tester (calculs, téléphone 360 px), puis pousser.
+
+## Google Search Console
+
+`google190784027b6a4b2d.html` prouve à Google que le site nous appartient (validé le 05/12/2026). **Ne pas le supprimer.** Le sitemap `sitemap.xml` est déclaré dans la Search Console et dans `robots.txt`.
