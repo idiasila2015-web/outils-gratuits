@@ -36,6 +36,8 @@ En ligne : https://idiasila2015-web.github.io/outils-gratuits/ (dépôt public `
 - Une page par tutoriel, canonical vers elle-même, lien vidéo / code GitHub / article du blog, « À lire aussi », JSON-LD ; `tutos/index.html` ;
   `sitemap.xml` réécrit (les URL hors `tutos/` sont conservées). Slugs figés dans `FabriqueVideo\data\site_tutos.json` : une URL ne change jamais.
 
+- Le fichier `<clé>.txt` (32 caractères hexadécimaux) à la racine est la clé **IndexNow** (15/12/2026) : ne jamais le supprimer ni le renommer.
+
 ## Google Search Console
 
 `google190784027b6a4b2d.html` prouve à Google que le site nous appartient (validé le 05/12/2026). **Ne pas le supprimer.** Le sitemap `sitemap.xml` est déclaré dans la Search Console et dans `robots.txt`.
