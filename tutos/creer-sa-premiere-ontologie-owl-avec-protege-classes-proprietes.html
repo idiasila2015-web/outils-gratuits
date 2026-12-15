@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer sa première ontologie OWL avec Protégé : classes, propriétés et raisonneur (exemple complet)</title>
+<meta name="description" content="Tutoriel Protégé pas à pas : créer des classes, des propriétés et des individus, écrire une classe définie en OWL et laisser le raisonneur HermiT déduire qui est étudiant, enseignant ou moniteur.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/creer-sa-premiere-ontologie-owl-avec-protege-classes-proprietes.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Créer sa première ontologie OWL avec Protégé : classes, propriétés et raisonneur (exemple complet)">
+<meta property="og:description" content="Tutoriel Protégé pas à pas : créer des classes, des propriétés et des individus, écrire une classe définie en OWL et laisser le raisonneur HermiT déduire qui est étudiant, enseignant ou moniteur."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/creer-sa-premiere-ontologie-owl-avec-protege-classes-proprietes.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Créer sa première ontologie OWL avec Protégé : classes, propriétés et raisonneur (exemple complet)", "description": "Tutoriel Protégé pas à pas : créer des classes, des propriétés et des individus, écrire une classe définie en OWL et laisser le raisonneur HermiT déduire qui est étudiant, enseignant ou moniteur.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Pourquoi Karim (qui ne suit ni n'enseigne rien) n'est-il pas « non-enseignant » ?", "acceptedAnswer": {"@type": "Answer", "text": "OWL raisonne en monde ouvert : ce qui n'est pas écrit est inconnu, pas faux. Pour lister les personnes sans cours, on utilise une requête SPARQL avec FILTER NOT EXISTS."}}, {"@type": "Question", "name": "Domaine et portée servent-ils à vérifier les erreurs ?", "acceptedAnswer": {"@type": "Answer", "text": "Non : ils servent à déduire. Si tu écris qu'une ville « suit un cours », OWL en déduit que la ville est une Personne. Pour détecter l'erreur, il faut des classes disjointes ou SHACL."}}, {"@type": "Question", "name": "Peut-on utiliser l'ontologie dans un programme ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : en Python avec la bibliothèque owlready2 (qui embarque HermiT), en Java avec Apache Jena. Besoin d'aide pour ton projet ? Cours particuliers à distance : page Assistance à distance du blog."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Tutoriels pratiques</p>
+<h1>Créer sa première ontologie OWL avec Protégé : classes, propriétés et raisonneur (exemple complet)</h1>
+
+<article class="tuto">
+
+<p>Une <strong>ontologie</strong> décrit un domaine (une université, une entreprise, la médecine…) assez précisément pour qu'un programme puisse <strong>raisonner</strong> dessus. Dans ce tutoriel, tu construis une petite ontologie « Université » dans <strong>Protégé</strong>, l'éditeur gratuit de l'Université Stanford, et tu laisses le raisonneur trouver tout seul qui est étudiant, enseignant… ou les deux.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 30 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p><p><strong>Matériel :</strong></p><ul><li>Protégé 5.6 ou plus récent (gratuit, site officiel protege.stanford.edu)</li></ul>
+
+<div style="text-align:center;margin:18px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" width="100%" style="max-width:640px" role="img"
+ aria-label="Les faits déclarés, la définition, puis les classes déduites par le raisonneur"><rect width="640" height="230" fill="#fff"/>
+<text x="320" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="#1565c0">Ce que tu écris → ce que le raisonneur déduit</text>
+<rect x="10" y="60" width="210" height="150" rx="12" fill="#eef4fb" stroke="#1565c0"/><text x="115" y="88" text-anchor="middle" font-size="15" font-weight="bold" fill="#0b1d42">Faits</text><text x="115" y="120" text-anchor="middle" font-size="14" fill="#222">Amina suit un cours</text><text x="115" y="144" text-anchor="middle" font-size="14" fill="#222">Yacine suit + enseigne</text><text x="115" y="168" text-anchor="middle" font-size="14" fill="#222">Sarah enseigne</text>
+<rect x="215" y="60" width="210" height="150" rx="12" fill="#fff8e1" stroke="#1565c0"/><text x="320" y="88" text-anchor="middle" font-size="15" font-weight="bold" fill="#0b1d42">Définitions</text><text x="320" y="120" text-anchor="middle" font-size="14" fill="#222">Étudiant = suit un cours</text><text x="320" y="144" text-anchor="middle" font-size="14" fill="#222">Enseignant = enseigne</text><text x="320" y="168" text-anchor="middle" font-size="14" fill="#222">Moniteur = les deux</text>
+<rect x="420" y="60" width="210" height="150" rx="12" fill="#e8f5e9" stroke="#1565c0"/><text x="525" y="88" text-anchor="middle" font-size="15" font-weight="bold" fill="#0b1d42">Déductions</text><text x="525" y="120" text-anchor="middle" font-size="14" fill="#222">Étudiants : Amina, Yacine</text><text x="525" y="144" text-anchor="middle" font-size="14" fill="#222">Enseignants : Sarah, Yacine</text><text x="525" y="168" text-anchor="middle" font-size="14" fill="#222">Moniteur : Yacine</text>
+<text x="212" y="140" font-size="26" fill="#1565c0">+</text><text x="412" y="140" font-size="26" fill="#2e7d32">=</text>
+</svg><div style="font-size:90%;color:#555;margin-top:4px"><em>Le principe : on écrit des faits et des définitions, le raisonneur fait le reste</em></div></div>
+
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Créer les classes de base</h3><p>Onglet <strong>Entities › Classes</strong>, sélectionne <code>owl:Thing</code>, bouton <em>Add subclass</em> : crée <code>Personne</code>, <code>Cours</code> et <code>Departement</code>. Sélectionne-les toutes les trois et rends-les <strong>disjointes</strong> (une personne ne peut pas être un cours).</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Créer les propriétés</h3><p>Onglet <strong>Object properties</strong> : <code>suitCours</code> et <code>enseigne</code>, domaine <code>Personne</code>, portée <code>Cours</code>. Onglet <strong>Data properties</strong> : <code>nom</code> (texte) et <code>age</code> (entier).</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Créer les individus</h3><p>Onglet <strong>Individuals</strong> : <code>Amina</code>, <code>Yacine</code>, <code>Sarah</code> de type <code>Personne</code> ; <code>WebSemantique</code> et <code>Algebre</code> de type <code>Cours</code>. Ajoute les liens : Amina <em>suitCours</em> WebSemantique, Yacine <em>suitCours</em> WebSemantique et <em>enseigne</em> Algebre, Sarah <em>enseigne</em> WebSemantique. <strong>Ne déclare personne « Étudiant » à la main.</strong></p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">4</span>Écrire les classes définies</h3><p>Crée <code>Etudiant</code>, puis dans <strong>Equivalent To › +</strong> tape : <code>Personne and (suitCours some Cours)</code>. Même chose pour <code>Enseignant</code> avec <code>Personne and (enseigne some Cours)</code>, et <code>Moniteur</code> avec <code>Etudiant and Enseignant</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">5</span>Lancer le raisonneur</h3><p>Menu <strong>Reasoner › HermiT</strong>, puis <strong>Start reasoner</strong>. Ouvre Yacine : ses classes déduites (Étudiant, Enseignant, Moniteur) apparaissent sur <strong>fond jaune</strong>.</p>
+
+<h2>Le même exemple en Turtle</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:14px">:Etudiant owl:equivalentClass
+    [ owl:intersectionOf ( :Personne
+        [ a owl:Restriction ; owl:onProperty :suitCours ; owl:someValuesFrom :Cours ] ) ] .
+
+:Amina  a :Personne ; :suitCours :WebSemantique .
+:Yacine a :Personne ; :suitCours :WebSemantique ; :enseigne :Algebre .
+:Sarah  a :Personne ; :enseigne :WebSemantique .</pre>
+<p>Résultat du raisonneur : <strong>Étudiants</strong> = Amina, Yacine · <strong>Enseignants</strong> = Sarah, Yacine ·
+<strong>Moniteur</strong> = Yacine.</p>
+
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <code>Equivalent To</code> et pas <code>SubClass Of</code> : avec une simple sous-classe, le raisonneur ne range jamais un individu dans la classe. C'est l'erreur n° 1 des débutants.</div>
+<div style="background:#e8f5e9;border-left:4px solid #2e7d32;padding:10px 14px;margin:14px 0;color:#222"><strong>💡 Astuce :</strong> après chaque modification, fais <strong>Reasoner › Synchronize reasoner</strong>, sinon Protégé affiche les anciennes déductions.</div>
+
+<h2>Questions fréquentes</h2><h3>Pourquoi Karim (qui ne suit ni n&#x27;enseigne rien) n&#x27;est-il pas « non-enseignant » ?</h3><p>OWL raisonne en <strong>monde ouvert</strong> : ce qui n'est pas écrit est inconnu, pas faux. Pour lister les personnes sans cours, on utilise une requête SPARQL avec <code>FILTER NOT EXISTS</code>.</p><h3>Domaine et portée servent-ils à vérifier les erreurs ?</h3><p>Non : ils servent à <strong>déduire</strong>. Si tu écris qu'une ville « suit un cours », OWL en déduit que la ville est une Personne. Pour détecter l'erreur, il faut des classes disjointes ou SHACL.</p><h3>Peut-on utiliser l&#x27;ontologie dans un programme ?</h3><p>Oui : en Python avec la bibliothèque owlready2 (qui embarque HermiT), en Java avec Apache Jena. Besoin d'aide pour ton projet ? Cours particuliers à distance : page Assistance à distance du blog.</p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/creer-sa-premiere-ontologie-owl-avec.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="apache-jena-en-java-charger-une-ontologie-owl-requetes-sparql.html">Apache Jena en Java : charger une ontologie OWL, requêtes SPARQL et raisonneur (code à télécharger)</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li><li><a href="sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</a></li><li><a href="python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>

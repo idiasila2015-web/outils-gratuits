@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enregistrer son écran gratuitement avec OBS Studio (lien officiel) : installation et premier enregistrement</title>
+<meta name="description" content="OBS Studio enregistre l&#x27;écran du PC (cours, tutoriel, jeu) et diffuse en direct, gratuitement et sans filigrane. Lien officiel obsproject.com, réglages de base et pièges.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/enregistrer-son-ecran-gratuitement-avec-obs-studio-lien-officiel.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Enregistrer son écran gratuitement avec OBS Studio (lien officiel) : installation et premier enregistrement">
+<meta property="og:description" content="OBS Studio enregistre l&#x27;écran du PC (cours, tutoriel, jeu) et diffuse en direct, gratuitement et sans filigrane. Lien officiel obsproject.com, réglages de base et pièges."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/enregistrer-son-ecran-gratuitement-avec-obs-studio-lien-officiel.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Enregistrer son écran gratuitement avec OBS Studio (lien officiel) : installation et premier enregistrement", "description": "OBS Studio enregistre l'écran du PC (cours, tutoriel, jeu) et diffuse en direct, gratuitement et sans filigrane. Lien officiel obsproject.com, réglages de base et pièges.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "OBS Studio est-il gratuit ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, gratuit et open source, sans filigrane ni limite de durée."}}, {"@type": "Question", "name": "Comment enregistrer le son du PC avec OBS ?", "acceptedAnswer": {"@type": "Answer", "text": "Le son du bureau est capté par défaut (« Audio du bureau » dans le mixeur). Vérifie que sa barre bouge quand un son est joué."}}, {"@type": "Question", "name": "Quel format choisir ?", "acceptedAnswer": {"@type": "Answer", "text": "Paramètres → Sortie → Format d'enregistrement. Le MKV résiste mieux à une coupure (plantage, batterie vide) ; Fichier → Remuxer des enregistrements le transforme ensuite en MP4 en quelques secondes."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Logiciels gratuits : liens officiels et installation</p>
+<h1>Enregistrer son écran gratuitement avec OBS Studio (lien officiel) : installation et premier enregistrement</h1>
+
+<article class="tuto">
+<p>Enregistrer un cours en visio, un tutoriel ou une partie de jeu, <strong>sans filigrane et sans limite de durée</strong> : <strong>OBS Studio</strong> est l'outil gratuit utilisé par les créateurs de vidéos et les streamers du monde entier.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 10 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p>
+<table style='border-collapse:collapse;margin:12px auto;color:#222;min-width:280px' border='1'><caption style='font-weight:bold;padding:6px;color:#1565c0'>🪪 Fiche d'identité : OBS Studio</caption><tr><td style='padding:5px 10px;font-weight:bold;background:#eef4fb'>Éditeur</td><td style='padding:5px 10px'>Projet OBS (communauté open source)</td></tr><tr><td style='padding:5px 10px;font-weight:bold;background:#eef4fb'>Licence</td><td style='padding:5px 10px'>Logiciel libre (GPL v2)</td></tr><tr><td style='padding:5px 10px;font-weight:bold;background:#eef4fb'>Prix</td><td style='padding:5px 10px'>Gratuit, sans filigrane ni limite de durée</td></tr><tr><td style='padding:5px 10px;font-weight:bold;background:#eef4fb'>Systèmes</td><td style='padding:5px 10px'>Windows, macOS, Linux</td></tr><tr><td style='padding:5px 10px;font-weight:bold;background:#eef4fb'>Site officiel</td><td style='padding:5px 10px'>obsproject.com</td></tr></table>
+<p style="text-align:center;margin:22px 0"><a href="https://obsproject.com/fr/download" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:14px 26px;border-radius:30px;text-decoration:none;font-weight:bold;font-size:18px">⬇ Télécharger OBS Studio — site officiel</a><br><span style="font-size:90%;color:#555">Lien direct vers <strong>obsproject.com</strong>, le site de l'éditeur. Mondo Facto n'héberge aucun fichier.</span></p>
+
+<h2>À quoi sert OBS Studio ?</h2>
+<ul style='line-height:1.9'><li>Enregistrer tout l'écran, une seule fenêtre ou une partie de l'écran.</li><li>Ajouter la webcam en incrustation et le son du micro.</li><li>Diffuser en direct sur YouTube, Twitch ou Facebook.</li><li>Créer plusieurs « scènes » et passer de l'une à l'autre pendant l'enregistrement.</li></ul>
+<h2>Télécharger et installer OBS Studio pas à pas</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Télécharger</h3><p>Va sur <a href="https://obsproject.com/fr/download" target="_blank" rel="noopener">obsproject.com</a> et choisis ton système (Windows, macOS ou Linux).</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Installer</h3><p>Ouvre le fichier téléchargé → <strong>Suivant</strong> → accepte la licence → <strong>Installer</strong>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Assistant de configuration</h3><p>Au premier lancement, choisis <strong>« Optimiser pour l'enregistrement »</strong> si tu ne fais pas de direct. OBS règle tout seul la résolution et la qualité.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">4</span>Ajouter ce que tu veux filmer</h3><p>Dans la case <strong>Sources</strong>, clique sur <strong>+</strong> → <strong>Capture d'écran</strong> (tout l'écran) ou <strong>Capture de fenêtre</strong> (une seule application) → OK.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">5</span>Enregistrer</h3><p>Clique sur <strong>Démarrer l'enregistrement</strong>, puis <strong>Arrêter</strong>. La vidéo est dans le dossier Vidéos (Fichier → Afficher les enregistrements).</p>
+<h2>Les pièges à éviter</h2>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> Écran noir dans OBS sur un PC portable ? Windows : Paramètres → Système → Affichage → Graphiques → ajoute OBS et choisis la carte graphique qui gère l'écran (souvent « Économie d'énergie » pour la capture d'écran).</div><div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> Pense à vérifier le niveau du micro dans le <strong>Mixeur audio</strong> avant un long enregistrement.</div><div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> Le seul site officiel est <strong>obsproject.com</strong> : OBS ne coûte rien, ne paie jamais une « version pro ».</div>
+<h2>Les alternatives gratuites</h2><ul style='line-height:1.9'><li><a href="https://support.microsoft.com/" target="_blank" rel="noopener"><strong>Outil Capture d&#x27;écran de Windows 11</strong></a> : touche Windows + Maj + R pour enregistrer une zone de l'écran rapidement, sans installation.</li><li><a href="https://support.microsoft.com/" target="_blank" rel="noopener"><strong>Barre de jeu Xbox (Windows)</strong></a> : Windows + G : enregistre une fenêtre d'application ou de jeu.</li></ul>
+<h2>Questions fréquentes</h2><h3>OBS Studio est-il gratuit ?</h3><p>Oui, gratuit et open source, sans filigrane ni limite de durée.</p><h3>Comment enregistrer le son du PC avec OBS ?</h3><p>Le son du bureau est capté par défaut (« Audio du bureau » dans le mixeur). Vérifie que sa barre bouge quand un son est joué.</p><h3>Quel format choisir ?</h3><p>Paramètres → Sortie → Format d'enregistrement. Le MKV résiste mieux à une coupure (plantage, batterie vide) ; Fichier → Remuxer des enregistrements le transforme ensuite en MP4 en quelques secondes.</p>
+<p style="text-align:center;margin:22px 0"><a href="https://obsproject.com/fr/download" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:14px 26px;border-radius:30px;text-decoration:none;font-weight:bold;font-size:18px">⬇ Télécharger OBS Studio — site officiel</a><br><span style="font-size:90%;color:#555">Lien direct vers <strong>obsproject.com</strong>, le site de l'éditeur. Mondo Facto n'héberge aucun fichier.</span></p>
+<p style="font-size:90%"><em>Mondo Facto ne propose jamais de version « crackée », de clé gratuite ni de fichier modifié :
+ce sont les premières sources de virus et c'est illégal. Fiche rédigée avec l'aide d'outils automatiques et vérifiée sur le
+site officiel de l'éditeur avant publication.</em></p>
+<p>D'autres fiches logiciels et tutoriels sur <a href="https://mondo-facto.blogspot.com/p/logiciels.html">la page Logiciels</a>
+et en vidéo sur <a href="https://www.youtube.com/@mondotutos">Mondo Tutos</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/enregistrer-son-ecran-gratuitement-avec.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="telecharger-vlc-gratuitement-lien-officiel-installation-pas-a-pas.html">Télécharger VLC gratuitement (lien officiel) : installation pas à pas et pièges à éviter</a></li><li><a href="telecharger-capcut-sur-pc-gratuitement-lien-officiel-installation.html">Télécharger CapCut sur PC gratuitement (lien officiel) : installation, version gratuite ou Pro, pièges à éviter</a></li><li><a href="shotcut-telecharger-gratuitement-site-officiel-et-faire-son-premier.html">Shotcut : télécharger gratuitement (site officiel) et faire son premier montage vidéo sans filigrane</a></li><li><a href="handbrake-telecharger-gratuitement-site-officiel-et-compresser.html">HandBrake : télécharger gratuitement (site officiel) et compresser une vidéo trop lourde sans perdre en qualité</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>

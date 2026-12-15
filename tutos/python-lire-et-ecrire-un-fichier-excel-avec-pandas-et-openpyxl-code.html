@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</title>
+<meta name="description" content="Tutoriel Python pas à pas : lire un fichier Excel avec pandas, calculer des totaux, écrire un classeur à plusieurs feuilles puis le mettre en forme avec openpyxl. Code complet testé, à télécharger gratuitement.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)">
+<meta property="og:description" content="Tutoriel Python pas à pas : lire un fichier Excel avec pandas, calculer des totaux, écrire un classeur à plusieurs feuilles puis le mettre en forme avec openpyxl. Code complet testé, à télécharger gratuitement."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)", "description": "Tutoriel Python pas à pas : lire un fichier Excel avec pandas, calculer des totaux, écrire un classeur à plusieurs feuilles puis le mettre en forme avec openpyxl. Code complet testé, à télécharger gratuitement.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Faut-il avoir Excel installé ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. pandas et openpyxl lisent et écrivent le format .xlsx directement, sans Excel. Excel (ou LibreOffice) sert seulement à ouvrir le résultat."}}, {"@type": "Question", "name": "Comment lire toutes les feuilles d'un coup ?", "acceptedAnswer": {"@type": "Answer", "text": "pd.read_excel(fichier, sheet_name=None) renvoie un dictionnaire {nom de feuille : tableau}."}}, {"@type": "Question", "name": "Et les anciens fichiers .xls ?", "acceptedAnswer": {"@type": "Answer", "text": "Le format .xls (Excel 97-2003) demande la bibliothèque xlrd ; le plus simple est de l'enregistrer en .xlsx depuis Excel ou LibreOffice."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</h1>
+<div class="liens"><a class="second" href="https://youtu.be/GiZULF5Dvhs" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/python/excel-pandas-openpyxl" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Tu as un fichier Excel et tu veux le traiter en Python : lire les lignes, faire des totaux, puis produire un nouveau classeur propre. Deux bibliothèques gratuites suffisent : <strong>pandas</strong> pour lire et calculer, <strong>openpyxl</strong> pour écrire le .xlsx et le mettre en forme. Voici un exemple complet, testé, à télécharger et lancer en 5 minutes.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 15 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p><p><strong>Matériel :</strong></p><ul><li>Python 3.10 ou plus récent (gratuit)</li><li>pandas + openpyxl (pip)</li><li>un éditeur (VS Code, IDLE…)</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/python/excel-pandas-openpyxl" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/GiZULF5Dvhs" title="Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+<h2>1. Installer pandas et openpyxl</h2>
+<p>Installe Python depuis <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a> (coche « Add python.exe to PATH »),
+puis, dans le dossier de l'exemple :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">python -m venv .venv
+.venv\Scripts\python -m pip install pandas openpyxl</pre>
+<div style="background:#e8f5e9;border-left:4px solid #2e7d32;padding:10px 14px;margin:14px 0;color:#222"><strong>💡 Astuce :</strong> pandas sait lire les .xlsx, mais il a besoin d'<strong>openpyxl</strong> pour ça. Si tu vois <code>ImportError: Missing optional dependency 'openpyxl'</code>, c'est qu'il manque cette installation. Sous Windows, le fichier <code>lancer.bat</code> du ZIP fait tout tout seul.</div>
+
+<h2>2. Le fichier Excel d'exemple</h2>
+<p>Le classeur <code>donnees/ventes.xlsx</code> contient 12 ventes <strong>fictives</strong> d'une petite papeterie, une feuille
+« Ventes » avec 5 colonnes : Date, Produit, Catégorie, Quantité, Prix unitaire.</p>
+
+<h2>3. Le programme pas à pas</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Lire le classeur</h3><p><code>pd.read_excel(fichier, sheet_name="Ventes")</code> charge la feuille dans un tableau (un <em>DataFrame</em>). La 1<sup>re</sup> ligne devient le nom des colonnes.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Calculer</h3><p>Une colonne <code>Montant = Quantité × Prix unitaire</code>, puis <code>groupby("Produit").sum()</code> pour les totaux par produit (et par catégorie).</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Écrire plusieurs feuilles</h3><p><code>pd.ExcelWriter(fichier, engine="openpyxl")</code> ouvre un classeur ; chaque <code>to_excel(..., sheet_name=..., index=False)</code> y ajoute une feuille.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">4</span>Mettre en forme</h3><p><code>openpyxl.load_workbook</code> rouvre le fichier : en-têtes en gras sur fond bleu, largeur des colonnes, format « € », volets figés, et une vraie formule <code>=SUM(C2:C7)</code> que Excel recalcule.</p>
+<p><strong>Lire et calculer avec pandas :</strong></p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">def lire_ventes():
+    # 1. Lire la feuille « Ventes » : la 1re ligne devient le nom des colonnes
+    ventes = pd.read_excel(SOURCE, sheet_name=&quot;Ventes&quot;)
+    print(f&quot;{len(ventes)} lignes lues, colonnes : {list(ventes.columns)}&quot;)
+    print(ventes.head(3).to_string(index=False))
+    return ventes
+
+
+def calculer(ventes):
+    # 2. Colonne calculée, puis totaux par produit et par catégorie
+    ventes[&quot;Montant&quot;] = ventes[&quot;Quantité&quot;] * ventes[&quot;Prix unitaire&quot;]
+    par_produit = (ventes.groupby(&quot;Produit&quot;, as_index=False)[[&quot;Quantité&quot;, &quot;Montant&quot;]]
+                   .sum()
+                   .sort_values(&quot;Montant&quot;, ascending=False))
+    par_categorie = ventes.groupby(&quot;Catégorie&quot;, as_index=False)[&quot;Montant&quot;].sum()
+    return ventes, par_produit, par_categorie</pre>
+<p><strong>Écrire trois feuilles dans un seul fichier :</strong></p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">def ecrire(ventes, par_produit, par_categorie):
+    # 3. Un seul fichier, trois feuilles (pandas utilise openpyxl pour écrire le .xlsx)
+    RESULTAT.parent.mkdir(exist_ok=True)
+    with pd.ExcelWriter(RESULTAT, engine=&quot;openpyxl&quot;) as classeur:
+        ventes.to_excel(classeur, sheet_name=&quot;Détail&quot;, index=False)
+        par_produit.to_excel(classeur, sheet_name=&quot;Par produit&quot;, index=False)
+        par_categorie.to_excel(classeur, sheet_name=&quot;Par catégorie&quot;, index=False)</pre>
+<p><strong>Mettre en forme avec openpyxl :</strong></p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">def mettre_en_forme():
+    # 4. openpyxl rouvre le fichier pour la présentation et ajoute une vraie formule Excel
+    classeur = load_workbook(RESULTAT)
+    for feuille in classeur.worksheets:
+        for cellule in feuille[1]:                       # ligne d&#x27;en-tête
+            cellule.font = Font(bold=True, color=&quot;FFFFFF&quot;)
+            cellule.fill = PatternFill(&quot;solid&quot;, fgColor=&quot;0B1D42&quot;)
+        for colonne in feuille.columns:                  # largeur selon le texte le plus long
+            largeur = max(len(str(c.value)) for c in colonne if c.value is not None)
+            feuille.column_dimensions[colonne[0].column_letter].width = largeur + 4
+        for ligne in feuille.iter_rows(min_row=2):       # format monétaire sur les colonnes d&#x27;argent
+            for cellule in ligne:
+                if feuille.cell(1, cellule.column).value in (&quot;Prix unitaire&quot;, &quot;Montant&quot;):
+                    cellule.number_format = &#x27;#,##0.00 &quot;€&quot;&#x27;
+        feuille.freeze_panes = &quot;A2&quot;                      # en-tête toujours visible
+
+    detail = classeur[&quot;Détail&quot;]
+    for cellule in detail[&quot;A&quot;][1:]:
+        cellule.number_format = &quot;DD/MM/YYYY&quot;
+
+    produits = classeur[&quot;Par produit&quot;]
+    fin = produits.max_row
+    produits.cell(fin + 1, 1, &quot;TOTAL&quot;).font = Font(bold=True)
+    total = produits.cell(fin + 1, 3, f&quot;=SUM(C2:C{fin})&quot;)  # formule recalculée par Excel
+    total.font = Font(bold=True)
+    total.number_format = &#x27;#,##0.00 &quot;€&quot;&#x27;
+    classeur.save(RESULTAT)</pre>
+<p>Le fichier complet (avec la fonction <code>main</code>) est dans le ZIP.</p>
+
+<h2>4. Le résultat</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">12 lignes lues, colonnes : [&#x27;Date&#x27;, &#x27;Produit&#x27;, &#x27;Catégorie&#x27;, &#x27;Quantité&#x27;, &#x27;Prix unitaire&#x27;]
+      Date    Produit Catégorie  Quantité  Prix unitaire
+2026-11-02  Cahier A4    Papier        12            2.5
+2026-11-02 Stylo bleu  Écriture        30            0.8
+2026-11-05   Classeur Rangement         6            4.2
+
+Total par produit :
+       Produit  Quantité  Montant
+     Cahier A4        39     97.5
+Ramette 500 f.        13     76.7
+      Classeur        16     67.2
+    Stylo bleu        55     44.0
+    Surligneur        24     31.2
+Pochettes x100         4     26.0
+
+Total par catégorie :
+Catégorie  Montant
+   Papier    174.2
+Rangement     93.2
+ Écriture     75.2
+
+Chiffre d&#x27;affaires total : 342.60 €
+Fichier écrit : resultats/synthese.xlsx (feuilles : Détail, Par produit, Par catégorie)</pre>
+<p>Le fichier <code>resultats/synthese.xlsx</code> contient les feuilles <strong>Détail</strong>, <strong>Par produit</strong>
+(avec une ligne TOTAL calculée par Excel) et <strong>Par catégorie</strong>.</p>
+
+<h2>Les 3 pièges les plus fréquents</h2>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>PermissionError</strong> à l'écriture : le fichier de sortie est ouvert dans Excel. Ferme-le et relance.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Une colonne 0, 1, 2… en trop</strong> dans le classeur : tu as oublié <code>index=False</code> dans <code>to_excel</code>.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Mise en forme perdue</strong> : <code>to_excel</code> réécrit tout le fichier. Fais la mise en forme avec openpyxl <em>après</em> l'écriture par pandas, comme dans l'exemple.</div>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://pandas.pydata.org/docs/reference/api/pandas.read_excel.html" target="_blank" rel="noopener">pandas.read_excel</a> ·
+<a href="https://openpyxl.readthedocs.io/en/stable/" target="_blank" rel="noopener">openpyxl</a></p>
+
+<h2>Questions fréquentes</h2><h3>Faut-il avoir Excel installé ?</h3><p>Non. pandas et openpyxl lisent et écrivent le format .xlsx directement, sans Excel. Excel (ou LibreOffice) sert seulement à ouvrir le résultat.</p><h3>Comment lire toutes les feuilles d&#x27;un coup ?</h3><p><code>pd.read_excel(fichier, sheet_name=None)</code> renvoie un dictionnaire {nom de feuille : tableau}.</p><h3>Et les anciens fichiers .xls ?</h3><p>Le format .xls (Excel 97-2003) demande la bibliothèque <code>xlrd</code> ; le plus simple est de l'enregistrer en .xlsx depuis Excel ou LibreOffice.</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 06/12/2026 avec Python 3.12, pandas 3.1.2 et openpyxl 3.1.5. Données fictives.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/python-lire-et-ecrire-un-fichier-excel.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="python-corriger-unicodedecodeerror-utf-8-codec-can-t-decode-byte.html">Python : corriger UnicodeDecodeError (&#x27;utf-8&#x27; codec can&#x27;t decode byte) en lisant un CSV — code à télécharger</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li><li><a href="sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</a></li><li><a href="powershell-l-execution-de-scripts-est-desactivee-sur-ce-systeme.html">PowerShell : « l&#x27;exécution de scripts est désactivée sur ce système » — la solution sûre (npm, tsc, Activate.ps1)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>

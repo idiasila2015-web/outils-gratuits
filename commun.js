@@ -15,7 +15,8 @@ function entete() {
     <a class="lien" href="facturx.html">Créer une Factur-X</a>
     <a class="lien" href="tva.html">TVA et marge</a>
     <a class="lien" href="siren.html">SIREN / TVA</a>
-    <a class="lien" href="mentions-facture.html">Mentions facture</a></nav></header>`);
+    <a class="lien" href="mentions-facture.html">Mentions facture</a>
+    <a class="lien" href="tutos/">Tutoriels</a></nav></header>`);
 }
 
 function encart(cles) {

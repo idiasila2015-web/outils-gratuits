@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</title>
+<meta name="description" content="Supprimer les doublons d&#x27;une table SQL Server sans perdre la ligne à garder : trouver les doublons (GROUP BY/HAVING), ROW_NUMBER + CTE, aperçu avant suppression, transaction contrôlée, index UNIQUE. Script complet testé, gratuit, avec les pièges (espaces, majuscules, table sans clé).">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">
+<meta property="og:type" content="article"><meta property="og:title" content="SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger">
+<meta property="og:description" content="Supprimer les doublons d&#x27;une table SQL Server sans perdre la ligne à garder : trouver les doublons (GROUP BY/HAVING), ROW_NUMBER + CTE, aperçu avant suppression, transaction contrôlée, index UNIQUE. Script complet testé, gratuit, avec les pièges (espaces, majuscules, table sans clé)."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger", "description": "Supprimer les doublons d'une table SQL Server sans perdre la ligne à garder : trouver les doublons (GROUP BY/HAVING), ROW_NUMBER + CTE, aperçu avant suppression, transaction contrôlée, index UNIQUE. Script complet testé, gratuit, avec les pièges (espaces, majuscules, table sans clé).", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ça marche avec SQL Server Express ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : ROW_NUMBER et les CTE existent dans toutes les éditions depuis SQL Server 2005/2008, Express (gratuite) comprise."}}, {"@type": "Question", "name": "Comment garder la ligne la plus récente ?", "acceptedAnswer": {"@type": "Answer", "text": "Mets ORDER BY Inscription DESC (ou ta colonne de date) dans ROW_NUMBER() OVER (...)."}}, {"@type": "Question", "name": "Et si le doublon porte sur plusieurs colonnes ?", "acceptedAnswer": {"@type": "Answer", "text": "Liste-les toutes dans PARTITION BY, par exemple PARTITION BY Nom, Prenom, DateNaissance."}}, {"@type": "Question", "name": "Le même code marche-t-il sous MySQL ou PostgreSQL ?", "acceptedAnswer": {"@type": "Answer", "text": "L'idée oui (ROW_NUMBER existe dans MySQL 8 et PostgreSQL), mais le DELETE directement sur une CTE est propre à SQL Server : ailleurs, on supprime par l'identifiant (DELETE ... WHERE id IN (SELECT id ... WHERE n > 1))."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</h1>
+<div class="liens"><a class="second" href="https://youtu.be/k82Jrzd06jI" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/sql/sqlserver-supprimer-doublons" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Ta table de clients contient trois fois « lina@… » et tu veux n'en garder <strong>qu'une</strong> ? Un simple <code>DELETE ... WHERE Email = ...</code> efface <em>toutes</em> les copies, y compris celle à garder. La bonne méthode sous SQL Server : <strong>numéroter</strong> les lignes de chaque groupe avec <code>ROW_NUMBER()</code>, puis supprimer celles qui ne sont pas n° 1. Voici un script complet et testé, sur des données <strong>fictives</strong>, avec aperçu, transaction contrôlée et index pour que ça ne recommence pas.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 15 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant à intermédiaire</p><p><strong>Matériel :</strong></p><ul><li>SQL Server 2008 ou plus récent (Express gratuit compris)</li><li>SSMS, Azure Data Studio ou sqlcmd</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/sql/sqlserver-supprimer-doublons" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/k82Jrzd06jI" title="SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Avant de nettoyer de vraies données</strong> : fais une sauvegarde de la base (ou au moins une copie de la table avec <code>SELECT * INTO Copie_table FROM ma_table</code>). Le script de l'exemple, lui, crée ses propres tables fictives et les supprime à la fin.</div>
+
+<h2>1. Lancer l'exemple</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Télécharger et décompresser le ZIP</h3><p>puis ouvrir le dossier <code>sql\sqlserver-supprimer-doublons</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Double-cliquer sur lancer.bat</h3><p>il lance <code>doublons.sql</code> avec <code>sqlcmd</code> dans <code>tempdb</code> (la base temporaire de SQL Server). Avec SQL Server Express, remplace <code>localhost</code> par <code>localhost\SQLEXPRESS</code> dans le fichier.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Ou dans SSMS</h3><p>ouvre <code>doublons.sql</code>, choisis une base de test, puis F5.</p>
+
+<h2>2. Trouver les doublons</h2>
+<p>On regroupe par la colonne qui définit un doublon (ici l'e-mail) et on garde les groupes de plus d'une ligne :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">SELECT Email, COUNT(*) AS Nb
+FROM dbo.Contacts_demo
+GROUP BY Email
+HAVING COUNT(*) &gt; 1;</pre>
+<p>Résultat : « lina@ » 3 fois, « karim@ » 2 fois (les majuscules de « KARIM@ » sont ignorées par le classement par défaut).
+Mais « sami@ » n'apparaît pas : une de ses lignes a <strong>des espaces devant</strong>, et pour SQL Server ce n'est
+pas la même valeur.</p>
+
+<h2>3. Numéroter avec ROW_NUMBER() et regarder AVANT de supprimer</h2>
+<p><code>PARTITION BY</code> = les colonnes du doublon (nettoyées avec <code>LTRIM</code>/<code>RTRIM</code> et
+<code>LOWER</code>). <code>ORDER BY</code> décide quelle ligne reçoit le n° 1, donc laquelle est <strong>gardée</strong> :
+ici la plus ancienne inscription. Pour garder la plus récente : <code>ORDER BY Inscription DESC</code>.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">WITH Numerotees AS (
+    SELECT Id, Nom, Email, Inscription,
+           ROW_NUMBER() OVER (PARTITION BY LOWER(LTRIM(RTRIM(Email)))
+                              ORDER BY Inscription, Id) AS n
+    FROM dbo.Contacts_demo
+)
+SELECT Id, Nom, Email, Inscription, n FROM Numerotees WHERE n &gt; 1 ORDER BY Id;</pre>
+
+<h2>4. Supprimer dans une transaction contrôlée</h2>
+<p>SQL Server permet de faire le <code>DELETE</code> <strong>directement sur la CTE</strong> : ce sont les lignes de la
+table qui sont supprimées. On vérifie ensuite qu'il ne reste qu'une ligne par e-mail avant de valider.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">BEGIN TRANSACTION;
+
+WITH Numerotees AS (
+    SELECT ROW_NUMBER() OVER (PARTITION BY LOWER(LTRIM(RTRIM(Email)))
+                              ORDER BY Inscription, Id) AS n
+    FROM dbo.Contacts_demo
+)
+DELETE FROM Numerotees WHERE n &gt; 1;
+
+PRINT CONCAT(N&#x27;Lignes supprimées : &#x27;, @@ROWCOUNT);
+-- Contrôle avant de valider : il doit rester 1 ligne par e-mail
+IF EXISTS (SELECT 1 FROM dbo.Contacts_demo
+           GROUP BY LOWER(LTRIM(RTRIM(Email))) HAVING COUNT(*) &gt; 1)
+BEGIN
+    ROLLBACK TRANSACTION;  PRINT N&#x27;Il reste des doublons : annulé (ROLLBACK).&#x27;;
+END
+ELSE
+BEGIN
+    COMMIT TRANSACTION;    PRINT N&#x27;Contrôle OK : validé (COMMIT).&#x27;;
+END</pre>
+
+<h2>5. Empêcher les nouveaux doublons</h2>
+<p>Un index <code>UNIQUE</code> refuse toute nouvelle ligne en double (erreur 2601). On range d'abord les e-mails
+(minuscules, sans espaces), sinon « Lina@ » et « lina@ » pourraient encore passer sur une base sensible à la casse.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">UPDATE dbo.Contacts_demo SET Email = LOWER(LTRIM(RTRIM(Email)));  -- on range les e-mails d&#x27;abord
+CREATE UNIQUE INDEX UX_Contacts_demo_Email ON dbo.Contacts_demo (Email);
+PRINT N&#x27;--- 5. Index UNIQUE créé : un nouveau doublon est refusé&#x27;;
+BEGIN TRY
+    INSERT INTO dbo.Contacts_demo (Nom, Email, Inscription)
+    VALUES (N&#x27;Lina Exemple&#x27;, N&#x27;lina@exemple.test&#x27;, &#x27;2025-08-01&#x27;);
+END TRY
+BEGIN CATCH
+    PRINT CONCAT(N&#x27;Refusé, erreur &#x27;, ERROR_NUMBER(), N&#x27; (clé en double)&#x27;);
+END CATCH;</pre>
+
+<h2>6. Bonus : des lignes 100 % identiques, sans clé primaire</h2>
+<p>Sans colonne <code>Id</code>, impossible d'écrire « supprime celle-ci mais pas l'autre » avec un <code>WHERE</code>.
+La CTE, elle, y arrive : <code>ORDER BY (SELECT NULL)</code> veut dire « peu importe laquelle on garde ».</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">CREATE TABLE dbo.Ventes_demo (Ticket INT, Article NVARCHAR(30), Qte INT);
+INSERT INTO dbo.Ventes_demo VALUES
+ (101, N&#x27;Stylo&#x27;, 2), (101, N&#x27;Stylo&#x27;, 2), (102, N&#x27;Cahier&#x27;, 1),
+ (103, N&#x27;Gomme&#x27;, 5), (103, N&#x27;Gomme&#x27;, 5), (103, N&#x27;Gomme&#x27;, 5);
+
+WITH Numerotees AS (
+    SELECT ROW_NUMBER() OVER (PARTITION BY Ticket, Article, Qte ORDER BY (SELECT NULL)) AS n
+    FROM dbo.Ventes_demo
+)
+DELETE FROM Numerotees WHERE n &gt; 1;</pre>
+
+<h2>7. Le résultat</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 0. La table au départ (8 lignes)
+Id Nom Email Inscription
+-- --- ----- -----------
+1 Lina Exemple lina@exemple.test 2025-01-10
+2 Karim Fictif karim@exemple.test 2025-02-03
+3 Lina Exemple lina@exemple.test 2025-03-15
+4 Sami Modèle sami@exemple.test 2025-03-20
+5 Karim Fictif KARIM@exemple.test 2025-04-01
+6 Lina Exemple lina@exemple.test 2025-05-30
+7 Nora Test nora@exemple.test 2025-06-12
+8 Sami Modèle   sami@exemple.test 2025-07-08
+--- 1. Les e-mails en double (GROUP BY / HAVING)
+Email Nb
+----- --
+karim@exemple.test 2
+lina@exemple.test 3
+--- 2. Aperçu : les lignes qui seraient supprimées (n &gt; 1)
+Id Nom Email Inscription n
+-- --- ----- ----------- -
+3 Lina Exemple lina@exemple.test 2025-03-15 2
+5 Karim Fictif KARIM@exemple.test 2025-04-01 2
+6 Lina Exemple lina@exemple.test 2025-05-30 3
+8 Sami Modèle   sami@exemple.test 2025-07-08 2
+--- 3. Suppression dans une transaction
+Lignes supprimées : 4
+Contrôle OK : validé (COMMIT).
+--- 4. La table après (1 ligne par e-mail, la plus ancienne gardée)
+Id Nom Email Inscription
+-- --- ----- -----------
+1 Lina Exemple lina@exemple.test 2025-01-10
+2 Karim Fictif karim@exemple.test 2025-02-03
+4 Sami Modèle sami@exemple.test 2025-03-20
+7 Nora Test nora@exemple.test 2025-06-12
+--- 5. Index UNIQUE créé : un nouveau doublon est refusé
+Refusé, erreur 2601 (clé en double)
+--- 6. Lignes identiques sans clé : 3 supprimées, il en reste :
+Ticket Article Qte
+------ ------- ---
+101 Stylo 2
+102 Cahier 1
+103 Gomme 5
+--- Fin (tables de démonstration supprimées)</pre>
+
+<h2>Les 4 pièges les plus fréquents</h2>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>DELETE ... WHERE Email = 'x'</strong> efface toutes les copies, y compris celle à garder. Passe toujours par <code>ROW_NUMBER()</code> et <code>n &gt; 1</code>.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Espaces invisibles</strong> : <code>'  sami@…'</code> ≠ <code>'sami@…'</code>. Nettoie la clé avec <code>LTRIM(RTRIM(...))</code> (<code>TRIM</code> n'existe qu'à partir de SQL Server 2017).</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>ORDER BY oublié ou mal choisi</strong> dans <code>ROW_NUMBER</code> : la ligne gardée devient imprévisible. Décide d'abord : la plus ancienne, la plus récente, la plus complète ?</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Pas d'aperçu</strong> : lance toujours le <code>SELECT ... WHERE n &gt; 1</code> avant le <code>DELETE</code>, et travaille dans une transaction.</div>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://learn.microsoft.com/fr-fr/sql/t-sql/functions/row-number-transact-sql" target="_blank" rel="noopener">ROW_NUMBER (Microsoft Learn)</a> ·
+<a href="https://learn.microsoft.com/fr-fr/troubleshoot/sql/database-design/remove-duplicate-rows-sql-server-tab" target="_blank" rel="noopener">Supprimer les lignes en double d'une table SQL Server (Microsoft Learn)</a> ·
+<a href="https://learn.microsoft.com/fr-fr/sql/t-sql/statements/create-index-transact-sql" target="_blank" rel="noopener">CREATE INDEX (Microsoft Learn)</a></p>
+
+<h2>Questions fréquentes</h2><h3>Ça marche avec SQL Server Express ?</h3><p>Oui : ROW_NUMBER et les CTE existent dans toutes les éditions depuis SQL Server 2005/2008, Express (gratuite) comprise.</p><h3>Comment garder la ligne la plus récente ?</h3><p>Mets <code>ORDER BY Inscription DESC</code> (ou ta colonne de date) dans <code>ROW_NUMBER() OVER (...)</code>.</p><h3>Et si le doublon porte sur plusieurs colonnes ?</h3><p>Liste-les toutes dans <code>PARTITION BY</code>, par exemple <code>PARTITION BY Nom, Prenom, DateNaissance</code>.</p><h3>Le même code marche-t-il sous MySQL ou PostgreSQL ?</h3><p>L'idée oui (ROW_NUMBER existe dans MySQL 8 et PostgreSQL), mais le <code>DELETE</code> directement sur une CTE est propre à SQL Server : ailleurs, on supprime par l'identifiant (<code>DELETE ... WHERE id IN (SELECT id ... WHERE n &gt; 1)</code>).</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 09/12/2026 avec SQL Server 2022. Données fictives.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/sql-server-supprimer-les-doublons-en.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li><li><a href="python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</a></li><li><a href="python-corriger-unicodedecodeerror-utf-8-codec-can-t-decode-byte.html">Python : corriger UnicodeDecodeError (&#x27;utf-8&#x27; codec can&#x27;t decode byte) en lisant un CSV — code à télécharger</a></li><li><a href="powershell-l-execution-de-scripts-est-desactivee-sur-ce-systeme.html">PowerShell : « l&#x27;exécution de scripts est désactivée sur ce système » — la solution sûre (npm, tsc, Activate.ps1)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>

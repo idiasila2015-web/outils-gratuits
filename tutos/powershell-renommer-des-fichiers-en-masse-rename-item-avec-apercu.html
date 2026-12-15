@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerShell : renommer des fichiers en masse (Rename-Item), avec aperçu et annulation — code à télécharger</title>
+<meta name="description" content="Renommer plusieurs fichiers d&#x27;un coup sous Windows avec PowerShell : remplacer les espaces, changer l&#x27;extension, ajouter la date, numéroter des photos, puis tout annuler. Script complet testé, gratuit, avec les pièges (-LiteralPath, fichier renommé deux fois, point dans -replace).">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/powershell-renommer-des-fichiers-en-masse-rename-item-avec-apercu.html">
+<meta property="og:type" content="article"><meta property="og:title" content="PowerShell : renommer des fichiers en masse (Rename-Item), avec aperçu et annulation — code à télécharger">
+<meta property="og:description" content="Renommer plusieurs fichiers d&#x27;un coup sous Windows avec PowerShell : remplacer les espaces, changer l&#x27;extension, ajouter la date, numéroter des photos, puis tout annuler. Script complet testé, gratuit, avec les pièges (-LiteralPath, fichier renommé deux fois, point dans -replace)."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/powershell-renommer-des-fichiers-en-masse-rename-item-avec-apercu.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "PowerShell : renommer des fichiers en masse (Rename-Item), avec aperçu et annulation — code à télécharger", "description": "Renommer plusieurs fichiers d'un coup sous Windows avec PowerShell : remplacer les espaces, changer l'extension, ajouter la date, numéroter des photos, puis tout annuler. Script complet testé, gratuit, avec les pièges (-LiteralPath, fichier renommé deux fois, point dans -replace).", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Faut-il installer PowerShell ?", "acceptedAnswer": {"@type": "Answer", "text": "Non : Windows PowerShell 5.1 est fourni avec Windows 10 et 11. Le script marche aussi avec PowerShell 7 (Windows, Linux, macOS)."}}, {"@type": "Question", "name": "Comment renommer aussi les fichiers des sous-dossiers ?", "acceptedAnswer": {"@type": "Answer", "text": "Ajoute -Recurse à Get-ChildItem. Fais d'abord un essai avec -WhatIf."}}, {"@type": "Question", "name": "Peut-on annuler un renommage fait sans journal ?", "acceptedAnswer": {"@type": "Answer", "text": "Non, Windows ne garde pas l'ancien nom. C'est pour ça que l'exemple écrit journal_renommage.csv avant tout."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>PowerShell : renommer des fichiers en masse (Rename-Item), avec aperçu et annulation — code à télécharger</h1>
+<div class="liens"><a class="second" href="https://youtu.be/fIueVj3dob4" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/powershell/renommer-fichiers-en-masse" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Tu as 200 photos qui s'appellent « IMG 0042.jpeg » et tu veux « Vacances_001.jpg », « Vacances_002.jpg »… ? Pas besoin d'installer un logiciel : <strong>PowerShell</strong>, déjà présent dans Windows 10 et 11, le fait en une ligne avec <code>Rename-Item</code>. Voici un script complet et testé, qui travaille sur des fichiers <strong>fictifs</strong> (tes vrais fichiers ne sont pas touchés), montre un aperçu avant de renommer… et sait tout annuler.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 15 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p><p><strong>Matériel :</strong></p><ul><li>Windows 10 ou 11 (PowerShell 5.1 est déjà installé)</li><li>aucun logiciel à installer</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/powershell/renommer-fichiers-en-masse" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/fIueVj3dob4" title="PowerShell : renommer des fichiers en masse (Rename-Item), avec aperçu et annulation — code à télécharger" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+<h2>1. Lancer l'exemple</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Télécharger et décompresser le ZIP</h3><p>puis ouvrir le dossier <code>powershell\renommer-fichiers-en-masse</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Double-cliquer sur lancer.bat</h3><p>le script crée 7 fichiers fictifs dans <code>bac_a_sable\</code>, les renomme en 5 étapes, puis remet les noms d'origine.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Ou depuis une console PowerShell</h3><p><code>powershell -NoProfile -ExecutionPolicy Bypass -File renommer.ps1</code> — <code>Bypass</code> n'autorise le script que pour cette fois, sans baisser la sécurité du PC.</p>
+
+<h2>2. Toujours regarder avant de renommer</h2>
+<p>On calcule les nouveaux noms et on les affiche, sans rien toucher. Sur tes vrais fichiers, ajoute aussi
+<code>-WhatIf</code> à <code>Rename-Item</code> : PowerShell écrit ce qu'il <em>ferait</em>, sans le faire.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">Write-Output &#x27;--- 1. Aperçu : espaces remplacés par _&#x27;
+Get-ChildItem -LiteralPath $bac -File | Sort-Object Name |
+    Where-Object { $_.Name -like &#x27;* *&#x27; } |
+    ForEach-Object { Write-Output (&#x27;  {0}  -&gt;  {1}&#x27; -f $_.Name, ($_.Name -replace &#x27; &#x27;, &#x27;_&#x27;)) }
+Write-Output &#x27;&#x27;</pre>
+
+<h2>3. Remplacer les espaces (et le piège du double renommage)</h2>
+<p>Les <strong>parenthèses</strong> autour de <code>Get-ChildItem</code> sont importantes : elles lisent toute la liste
+avant de commencer. Sans elles, PowerShell peut retomber sur un fichier qu'il vient de renommer et le renommer une
+deuxième fois (« IMG_IMG_0042.jpg »).</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">(Get-ChildItem -LiteralPath $bac -File) | Where-Object { $_.Name -like &#x27;* *&#x27; } |
+    ForEach-Object { Renommer $_ ($_.Name -replace &#x27; &#x27;, &#x27;_&#x27;) }</pre>
+<p>Chaque renommage passe par une petite fonction qui utilise <code>-LiteralPath</code> et note l'ancien et le nouveau
+nom dans un journal :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">$journal = New-Object System.Collections.Generic.List[object]
+function Renommer($fichier, [string]$nouveau) {
+    if ($fichier.Name -ceq $nouveau) { return }               # même nom : Rename-Item refuserait
+    Rename-Item -LiteralPath $fichier.FullName -NewName $nouveau
+    $journal.Add([pscustomobject]@{ Ancien = $fichier.Name; Nouveau = $nouveau })
+}</pre>
+
+<h2>4. Changer l'extension, ajouter la date, numéroter</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">(Get-ChildItem -LiteralPath $bac -File -Filter &#x27;*.jpeg&#x27;) |
+    ForEach-Object { Renommer $_ ($_.Name -replace &#x27;\.jpeg$&#x27;, &#x27;.jpg&#x27;) }</pre>
+<p><code>-replace</code> utilise une expression régulière : <code>\.</code> est un vrai point et <code>$</code> veut dire
+« à la fin du nom ».</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">(Get-ChildItem -LiteralPath $bac -File -Filter &#x27;facture*.pdf&#x27;) |
+    ForEach-Object { Renommer $_ ($_.LastWriteTime.ToString(&#x27;yyyy-MM-dd&#x27;) + &#x27;_&#x27; + $_.Name) }</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">$i = 0
+Get-ChildItem -LiteralPath $bac -File -Filter &#x27;*.jpg&#x27; | Sort-Object LastWriteTime | ForEach-Object {
+    $i++
+    Renommer $_ (&#x27;Vacances_{0:D3}{1}&#x27; -f $i, $_.Extension)
+}</pre>
+<p><code>{0:D3}</code> écrit le numéro sur 3 chiffres (001, 002…), ce qui garde le bon ordre dans l'Explorateur.</p>
+
+<h2>5. Tout annuler grâce au journal</h2>
+<p>Le journal est enregistré dans <code>journal_renommage.csv</code> (ouvrable dans Excel), puis relu à l'envers : le
+dernier renommage est défait en premier.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">$csv = Join-Path $PSScriptRoot &#x27;journal_renommage.csv&#x27;
+$journal | Export-Csv -LiteralPath $csv -NoTypeInformation -Delimiter &#x27;;&#x27; -Encoding UTF8
+Write-Output &quot;--- 6. $($journal.Count) renommages notés dans journal_renommage.csv, annulation...&quot;
+for ($k = $journal.Count - 1; $k -ge 0; $k--) {
+    $l = $journal[$k]
+    Rename-Item -LiteralPath (Join-Path $bac $l.Nouveau) -NewName $l.Ancien
+}</pre>
+
+<h2>6. Le résultat</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- Au départ
+  facture avril.pdf
+  facture mars.pdf
+  IMG 0042.jpg
+  notes réunion.txt
+  photo[1].jpeg
+  Vacances été 2026 (1).jpeg
+  Vacances été 2026 (2).jpeg
+
+--- 1. Aperçu : espaces remplacés par _
+  facture avril.pdf  -&gt;  facture_avril.pdf
+  facture mars.pdf  -&gt;  facture_mars.pdf
+  IMG 0042.jpg  -&gt;  IMG_0042.jpg
+  notes réunion.txt  -&gt;  notes_réunion.txt
+  Vacances été 2026 (1).jpeg  -&gt;  Vacances_été_2026_(1).jpeg
+  Vacances été 2026 (2).jpeg  -&gt;  Vacances_été_2026_(2).jpeg
+
+--- 2. Après : espaces remplacés
+  facture_avril.pdf
+  facture_mars.pdf
+  IMG_0042.jpg
+  notes_réunion.txt
+  photo[1].jpeg
+  Vacances_été_2026_(1).jpeg
+  Vacances_été_2026_(2).jpeg
+
+--- 3. Après : .jpeg devient .jpg
+  facture_avril.pdf
+  facture_mars.pdf
+  IMG_0042.jpg
+  notes_réunion.txt
+  photo[1].jpg
+  Vacances_été_2026_(1).jpg
+  Vacances_été_2026_(2).jpg
+
+--- 4. Après : date devant les factures
+  2026-03-31_facture_mars.pdf
+  2026-04-30_facture_avril.pdf
+  IMG_0042.jpg
+  notes_réunion.txt
+  photo[1].jpg
+  Vacances_été_2026_(1).jpg
+  Vacances_été_2026_(2).jpg
+
+--- 5. Après : photos numérotées par date
+  2026-03-31_facture_mars.pdf
+  2026-04-30_facture_avril.pdf
+  notes_réunion.txt
+  Vacances_001.jpg
+  Vacances_002.jpg
+  Vacances_003.jpg
+  Vacances_004.jpg
+
+--- 6. 15 renommages notés dans journal_renommage.csv, annulation...
+--- Après annulation (noms d&#x27;origine)
+  facture avril.pdf
+  facture mars.pdf
+  IMG 0042.jpg
+  notes réunion.txt
+  photo[1].jpeg
+  Vacances été 2026 (1).jpeg
+  Vacances été 2026 (2).jpeg</pre>
+
+<h2>Les 4 pièges les plus fréquents</h2>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>« Impossible de trouver le chemin » avec un nom contenant [ ]</strong> : avec <code>-Path</code>, <code>[1]</code> est un joker. Utilise <code>-LiteralPath</code> partout.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Fichier renommé deux fois</strong> : mets <code>Get-ChildItem</code> entre parenthèses, ou passe par <code>Sort-Object</code>, pour lire la liste complète avant de renommer.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Le point dans -replace</strong> : <code>-replace '.jpeg'</code> remplace aussi « xjpeg ». Écris <code>'\.jpeg$'</code>.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>« L'exécution de scripts est désactivée sur ce système »</strong> : lance le script avec <code>-ExecutionPolicy Bypass</code> au lieu de changer la stratégie de tout le PC.</div>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://learn.microsoft.com/fr-fr/powershell/module/microsoft.powershell.management/rename-item" target="_blank" rel="noopener">Rename-Item (Microsoft Learn)</a> ·
+<a href="https://learn.microsoft.com/fr-fr/powershell/module/microsoft.powershell.core/about/about_execution_policies" target="_blank" rel="noopener">Stratégies d'exécution PowerShell (Microsoft Learn)</a></p>
+
+<h2>Questions fréquentes</h2><h3>Faut-il installer PowerShell ?</h3><p>Non : Windows PowerShell 5.1 est fourni avec Windows 10 et 11. Le script marche aussi avec PowerShell 7 (Windows, Linux, macOS).</p><h3>Comment renommer aussi les fichiers des sous-dossiers ?</h3><p>Ajoute <code>-Recurse</code> à <code>Get-ChildItem</code>. Fais d'abord un essai avec <code>-WhatIf</code>.</p><h3>Peut-on annuler un renommage fait sans journal ?</h3><p>Non, Windows ne garde pas l'ancien nom. C'est pour ça que l'exemple écrit <code>journal_renommage.csv</code> avant tout.</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 08/12/2026 avec Windows PowerShell 5.1. Fichiers fictifs.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/powershell-renommer-des-fichiers-en.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="powershell-l-execution-de-scripts-est-desactivee-sur-ce-systeme.html">PowerShell : « l&#x27;exécution de scripts est désactivée sur ce système » — la solution sûre (npm, tsc, Activate.ps1)</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li><li><a href="sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</a></li><li><a href="python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>

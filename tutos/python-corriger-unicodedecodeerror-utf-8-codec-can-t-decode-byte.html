@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python : corriger UnicodeDecodeError (&#x27;utf-8&#x27; codec can&#x27;t decode byte) en lisant un CSV — code à télécharger</title>
+<meta name="description" content="UnicodeDecodeError: &#x27;utf-8&#x27; codec can&#x27;t decode byte 0xe9 : pourquoi Python refuse ton CSV Excel, et comment le lire sans perdre les accents (cp1252, utf-8-sig, pandas). Code complet testé, gratuit.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/python-corriger-unicodedecodeerror-utf-8-codec-can-t-decode-byte.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Python : corriger UnicodeDecodeError (&#x27;utf-8&#x27; codec can&#x27;t decode byte) en lisant un CSV — code à télécharger">
+<meta property="og:description" content="UnicodeDecodeError: &#x27;utf-8&#x27; codec can&#x27;t decode byte 0xe9 : pourquoi Python refuse ton CSV Excel, et comment le lire sans perdre les accents (cp1252, utf-8-sig, pandas). Code complet testé, gratuit."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/python-corriger-unicodedecodeerror-utf-8-codec-can-t-decode-byte.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Python : corriger UnicodeDecodeError ('utf-8' codec can't decode byte) en lisant un CSV — code à télécharger", "description": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 : pourquoi Python refuse ton CSV Excel, et comment le lire sans perdre les accents (cp1252, utf-8-sig, pandas). Code complet testé, gratuit.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Que veut dire « byte 0xe9 » ?", "acceptedAnswer": {"@type": "Answer", "text": "C'est l'octet qui bloque. 0xe9 est la lettre « é » en cp1252 : signe presque certain d'un fichier Windows."}}, {"@type": "Question", "name": "Et latin-1, ça marche aussi ?", "acceptedAnswer": {"@type": "Answer", "text": "Il ne plante jamais, mais il ne connaît ni « € » ni « œ ». Pour un fichier Windows, préfère cp1252."}}, {"@type": "Question", "name": "Comment connaître l'encodage d'un fichier ?", "acceptedAnswer": {"@type": "Answer", "text": "Ouvre-le avec le Bloc-notes de Windows ou Notepad++ : l'encodage est affiché en bas à droite. Le Bloc-notes écrit « ANSI » pour cp1252."}}, {"@type": "Question", "name": "Et si l'erreur dit 'charmap' codec ?", "acceptedAnswer": {"@type": "Answer", "text": "C'est le cas inverse : Python lit en cp1252 un fichier qui ne l'est pas. Ajoute encoding=\"utf-8\"."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>Python : corriger UnicodeDecodeError (&#x27;utf-8&#x27; codec can&#x27;t decode byte) en lisant un CSV — code à télécharger</h1>
+<div class="liens"><a class="second" href="https://youtu.be/PWp5vsFYYn8" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/python/unicodedecodeerror-csv" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Tu lis un fichier CSV et Python s'arrête net : <code>UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9</code>. Ton fichier n'est pas abîmé : il a été enregistré avec les accents <strong>à la façon de Windows</strong>, et Python essaie de le lire en <strong>UTF-8</strong>. Il suffit de lui donner le bon encodage.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 10 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p><p><strong>Matériel :</strong></p><ul><li>Python 3.8 ou plus récent</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/python/unicodedecodeerror-csv" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/PWp5vsFYYn8" title="Python : corriger UnicodeDecodeError (&#x27;utf-8&#x27; codec can&#x27;t decode byte) en lisant un CSV — code à télécharger" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+
+<h2>La réponse en une ligne</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">open(&quot;clients.csv&quot;, encoding=&quot;cp1252&quot;)          # fichier enregistré par Windows / Excel (format CSV classique)
+open(&quot;clients.csv&quot;, encoding=&quot;utf-8-sig&quot;)       # fichier « CSV UTF-8 » d’Excel</pre>
+<p>Avec <strong>pandas</strong>, c'est le même réglage :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">pd.read_csv(&quot;clients.csv&quot;, sep=&quot;;&quot;, encoding=&quot;cp1252&quot;)</pre>
+
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Ton script marchait avant, et plante depuis que tu as mis Python à jour ?</strong> Depuis <a href="https://docs.python.org/fr/3/whatsnew/3.15.html" target="_blank" rel="noopener">Python 3.15</a>, <code>open()</code> lit en UTF-8 par défaut, quel que soit le système. Un vieux CSV Windows ouvert sans <code>encoding=</code> peut donc échouer d'un coup. La correction est la même.</div>
+
+<h2>1. Lancer l'exemple</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Télécharger et décompresser le ZIP</h3><p>puis ouvrir le dossier <code>python\unicodedecodeerror-csv</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Double-cliquer sur lancer.bat</h3><p>il crée ses fichiers de test tout seul. Sous Linux ou macOS : <code>sh lancer.sh</code>.</p>
+
+<h2>2. Reproduire l'erreur</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">def erreur():
+    &quot;&quot;&quot;1. On reproduit l&#x27;erreur : un fichier Windows lu comme de l&#x27;UTF-8.&quot;&quot;&quot;
+    try:
+        with open(DOSSIER / &quot;windows.csv&quot;, encoding=&quot;utf-8&quot;) as f:
+            print(f.read())
+    except UnicodeDecodeError as e:
+        print(&quot;UnicodeDecodeError :&quot;, e)</pre>
+
+<h2>3. Pourquoi ça plante</h2>
+<p>Un fichier ne contient pas des lettres, mais des <strong>octets</strong>. La lettre « é » s'écrit <code>e9</code> en
+<code>cp1252</code> (l'encodage de Windows en Europe de l'Ouest) et <code>c3 a9</code> en UTF-8. Python tombe sur un
+<code>e9</code> qui n'a pas de sens en UTF-8 : il s'arrête.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">def octets():
+    &quot;&quot;&quot;2. La cause : la lettre é n&#x27;a pas les mêmes octets selon l&#x27;encodage.&quot;&quot;&quot;
+    for encodage in [&quot;cp1252&quot;, &quot;utf-8&quot;]:
+        print(f&quot;é en {encodage:7} :&quot;, &quot;é&quot;.encode(encodage).hex(&quot; &quot;))</pre>
+
+<h2>4. La solution : indiquer l'encodage</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">def solution():
+    &quot;&quot;&quot;3. La solution : indiquer le bon encodage.&quot;&quot;&quot;
+    with open(DOSSIER / &quot;windows.csv&quot;, encoding=&quot;cp1252&quot;, newline=&quot;&quot;) as f:
+        for ligne in csv.DictReader(f, delimiter=&quot;;&quot;):
+            print(ligne[&quot;nom&quot;], &quot;|&quot;, ligne[&quot;ville&quot;], &quot;|&quot;, ligne[&quot;prix&quot;])</pre>
+
+<h2>5. « KeyError » sur la première colonne : le BOM invisible</h2>
+<p>Le format « CSV UTF-8 » d'Excel ajoute une marque invisible au début du fichier, le <strong>BOM</strong>. Lu en
+<code>utf-8</code>, le premier titre devient <code>\ufeffnom</code> et la colonne « nom » est introuvable. Avec
+<code>utf-8-sig</code>, tout rentre dans l'ordre.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">def bom():
+    &quot;&quot;&quot;4. Colonne introuvable ? Un BOM invisible est collé au premier titre.&quot;&quot;&quot;
+    for encodage in [&quot;utf-8&quot;, &quot;utf-8-sig&quot;]:
+        with open(DOSSIER / &quot;utf8_bom.csv&quot;, encoding=encodage, newline=&quot;&quot;) as f:
+            titres = next(csv.reader(f, delimiter=&quot;;&quot;))
+        print(f&quot;{encodage:9} :&quot;, ascii(titres[0]))</pre>
+
+<h2>6. Les fausses solutions</h2>
+<p>Elles font disparaître l'erreur… en abîmant tes données :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">def fausses_solutions():
+    &quot;&quot;&quot;5. Ces réglages suppriment l&#x27;erreur... mais abîment le texte.&quot;&quot;&quot;
+    octets_windows = (DOSSIER / &quot;windows.csv&quot;).read_bytes()
+    octets_utf8 = (DOSSIER / &quot;utf8.csv&quot;).read_bytes()
+    print(&quot;errors=&#x27;ignore&#x27;   :&quot;, octets_windows.decode(&quot;utf-8&quot;, errors=&quot;ignore&quot;).splitlines()[1])
+    print(&quot;errors=&#x27;replace&#x27;  :&quot;, ascii(octets_windows.decode(&quot;utf-8&quot;, errors=&quot;replace&quot;).splitlines()[1]))
+    print(&quot;UTF-8 lu en cp1252 :&quot;, octets_utf8.decode(&quot;cp1252&quot;).splitlines()[1])</pre>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong><code>errors='ignore'</code> efface des lettres</strong> : « Café Zoé » devient « Caf Zo », sans aucun message. À ne jamais faire sur un fichier de clients ou d'articles.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Tu vois « CafÃ© » ?</strong> C'est l'erreur inverse : un fichier UTF-8 lu en cp1252.</div>
+
+<h2>7. Une fonction qui choisit toute seule</h2>
+<p>Elle essaie UTF-8 d'abord, car un texte Windows avec accents y échoue presque toujours. L'ordre inverse serait faux : cp1252
+accepte presque n'importe quoi et donnerait « CafÃ© » sans prévenir.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">def lire_texte(chemin):
+    &quot;&quot;&quot;6. Essaie UTF-8 (avec ou sans BOM), puis l&#x27;encodage de Windows.&quot;&quot;&quot;
+    donnees = Path(chemin).read_bytes()
+    for encodage in (&quot;utf-8-sig&quot;, &quot;cp1252&quot;):
+        try:
+            return donnees.decode(encodage), encodage
+        except UnicodeDecodeError:
+            continue
+    raise ValueError(f&quot;Encodage inconnu : {chemin}&quot;)</pre>
+
+<h2>8. Écrire un CSV qu'Excel affiche bien</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">def ecrire_pour_excel():
+    &quot;&quot;&quot;7. Écrire un CSV qu&#x27;Excel ouvre avec les bons accents : utf-8-sig.&quot;&quot;&quot;
+    chemin = DOSSIER / &quot;pour_excel.csv&quot;
+    with open(chemin, &quot;w&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as f:
+        sortie = csv.writer(f, delimiter=&quot;;&quot;)
+        sortie.writerow([&quot;nom&quot;, &quot;ville&quot;])
+        sortie.writerow([&quot;Café Zoé&quot;, &quot;Orléans&quot;])
+    print(&quot;Premiers octets :&quot;, chemin.read_bytes()[:3].hex(&quot; &quot;), &quot;(le BOM)&quot;)</pre>
+
+<h2>Le résultat complet</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 1. L&#x27;erreur ---
+UnicodeDecodeError : &#x27;utf-8&#x27; codec can&#x27;t decode byte 0xe9 in position 18: invalid continuation byte
+
+--- 2. La cause ---
+é en cp1252  : e9
+é en utf-8   : c3 a9
+
+--- 3. La solution ---
+Café Zoé | Orléans | 12 €
+Cœur d&#x27;été | Nîmes | 8 €
+
+--- 4. Le BOM invisible ---
+utf-8     : &#x27;\ufeffnom&#x27;
+utf-8-sig : &#x27;nom&#x27;
+
+--- 5. Les fausses solutions ---
+errors=&#x27;ignore&#x27;   : Caf Zo;Orlans;12 
+errors=&#x27;replace&#x27;  : &#x27;Caf\ufffd Zo\ufffd;Orl\ufffdans;12 \ufffd&#x27;
+UTF-8 lu en cp1252 : CafÃ© ZoÃ©;OrlÃ©ans;12 â‚¬
+
+--- 6. Lecture automatique ---
+windows.csv   -&gt; cp1252    : Café Zoé;Orléans;12 €
+utf8.csv      -&gt; utf-8-sig : Café Zoé;Orléans;12 €
+utf8_bom.csv  -&gt; utf-8-sig : Café Zoé;Orléans;12 €
+
+--- 7. Écrire pour Excel ---
+Premiers octets : ef bb bf (le BOM)</pre>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://docs.python.org/fr/3/howto/unicode.html" target="_blank" rel="noopener">Guide Unicode de Python</a> ·
+<a href="https://docs.python.org/fr/3/library/csv.html" target="_blank" rel="noopener">Module csv</a> ·
+<a href="https://docs.python.org/fr/3/whatsnew/3.15.html" target="_blank" rel="noopener">Nouveautés de Python 3.15</a></p>
+
+<h2>Questions fréquentes</h2><h3>Que veut dire « byte 0xe9 » ?</h3><p>C'est l'octet qui bloque. <code>0xe9</code> est la lettre « é » en cp1252 : signe presque certain d'un fichier Windows.</p><h3>Et latin-1, ça marche aussi ?</h3><p>Il ne plante jamais, mais il ne connaît ni « € » ni « œ ». Pour un fichier Windows, préfère <code>cp1252</code>.</p><h3>Comment connaître l&#x27;encodage d&#x27;un fichier ?</h3><p>Ouvre-le avec le Bloc-notes de Windows ou Notepad++ : l'encodage est affiché en bas à droite. Le Bloc-notes écrit « ANSI » pour cp1252.</p><h3>Et si l&#x27;erreur dit &#x27;charmap&#x27; codec ?</h3><p>C'est le cas inverse : Python lit en cp1252 un fichier qui ne l'est pas. Ajoute <code>encoding="utf-8"</code>.</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 11/12/2026 avec Python 3.12.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/python-corriger-unicodedecodeerror-utf.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li><li><a href="sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</a></li><li><a href="powershell-l-execution-de-scripts-est-desactivee-sur-ce-systeme.html">PowerShell : « l&#x27;exécution de scripts est désactivée sur ce système » — la solution sûre (npm, tsc, Activate.ps1)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>

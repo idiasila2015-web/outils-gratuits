@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apache Jena en Java : charger une ontologie OWL, requêtes SPARQL et raisonneur (code à télécharger)</title>
+<meta name="description" content="Tutoriel Apache Jena 6 pas à pas : charger une ontologie OWL en Java, l&#x27;interroger en SPARQL et laisser le raisonneur déduire de nouvelles connaissances. Code complet testé, à télécharger gratuitement.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/apache-jena-en-java-charger-une-ontologie-owl-requetes-sparql.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Apache Jena en Java : charger une ontologie OWL, requêtes SPARQL et raisonneur (code à télécharger)">
+<meta property="og:description" content="Tutoriel Apache Jena 6 pas à pas : charger une ontologie OWL en Java, l&#x27;interroger en SPARQL et laisser le raisonneur déduire de nouvelles connaissances. Code complet testé, à télécharger gratuitement."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/apache-jena-en-java-charger-une-ontologie-owl-requetes-sparql.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Apache Jena en Java : charger une ontologie OWL, requêtes SPARQL et raisonneur (code à télécharger)", "description": "Tutoriel Apache Jena 6 pas à pas : charger une ontologie OWL en Java, l'interroger en SPARQL et laisser le raisonneur déduire de nouvelles connaissances. Code complet testé, à télécharger gratuitement.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quelle différence entre Jena et Protégé ?", "acceptedAnswer": {"@type": "Answer", "text": "Protégé est un éditeur pour créer l'ontologie à la souris ; Jena est une bibliothèque pour l'utiliser dans un programme Java."}}, {"@type": "Question", "name": "Pourquoi des « _:b0 » apparaissent dans mes résultats ?", "acceptedAnswer": {"@type": "Answer", "text": "Ce sont des nœuds anonymes que le raisonneur crée pour ses calculs. Ajoute FILTER isIRI(?x) dans la requête pour ne garder que les vraies ressources, comme dans l'exemple."}}, {"@type": "Question", "name": "Le raisonneur intégré suffit-il ?", "acceptedAnswer": {"@type": "Answer", "text": "Pour apprendre et pour des ontologies de taille raisonnable, oui. Pour des ontologies OWL 2 très riches, on utilise un raisonneur complet comme HermiT ou Pellet (via l'OWL API)."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un mémoire ou un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>Apache Jena en Java : charger une ontologie OWL, requêtes SPARQL et raisonneur (code à télécharger)</h1>
+<div class="liens"><a class="second" href="https://youtu.be/m4aQhf1eE98" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/java/jena-ontologie-sparql" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Tu as créé une ontologie avec Protégé ; maintenant tu veux t'en servir dans un programme. <strong>Apache Jena</strong> est la bibliothèque Java de référence pour ça : elle charge une ontologie OWL, l'interroge en <strong>SPARQL</strong> et peut faire tourner un <strong>raisonneur</strong> qui déduit ce qui n'est écrit nulle part. Voici un exemple complet, testé, que tu peux télécharger et lancer en 5 minutes.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 15 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> intermédiaire</p><p><strong>Matériel :</strong></p><ul><li>Java 21 ou plus récent</li><li>Apache Jena 6 (gratuit) ou Maven</li><li>un éditeur (VS Code, IntelliJ, Eclipse)</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/java/jena-ontologie-sparql" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/m4aQhf1eE98" title="Apache Jena en Java : charger une ontologie OWL, requêtes SPARQL et raisonneur (code à télécharger)" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+<h2>1. L'ontologie d'exemple</h2>
+<p>Une petite bibliothèque (données fictives) : des personnes, des livres, un roman, et surtout deux <strong>classes définies</strong>.
+Un <em>Auteur</em> est une personne qui a écrit au moins un livre ; un <em>Lecteur</em>, une personne qui en a emprunté un.
+Personne n'est déclaré Auteur ni Lecteur : c'est le raisonneur qui va le trouver.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45"># --- Classes définies : le raisonneur les remplit tout seul ---
+# Un Auteur est une Personne qui a écrit au moins un Livre.
+:Auteur a owl:Class ;
+    owl:equivalentClass [ owl:intersectionOf ( :Personne
+        [ a owl:Restriction ; owl:onProperty :aEcrit ; owl:someValuesFrom :Livre ] ) ] .
+
+# Un Lecteur est une Personne qui a emprunté au moins un Livre.
+:Lecteur a owl:Class ;
+    owl:equivalentClass [ owl:intersectionOf ( :Personne
+        [ a owl:Restriction ; owl:onProperty :aEmprunte ; owl:someValuesFrom :Livre ] ) ] .</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45"># --- Individus (fictifs) ---
+:LeVoyage a :Roman .
+:Poemes   a :Livre .
+
+:Nadia a :Personne ; :aEcrit :LeVoyage .
+:Karim a :Personne ; :aEmprunte :LeVoyage .
+:Lina  a :Personne ; :aEcrit :Poemes ; :aEmprunte :LeVoyage .</pre>
+<div style="background:#e8f5e9;border-left:4px solid #2e7d32;padding:10px 14px;margin:14px 0;color:#222"><strong>💡 Astuce :</strong> le fichier est en <strong>Turtle</strong> (.ttl), mais Jena lit aussi le RDF/XML enregistré par Protégé (.owl) : il suffit de changer le nom du fichier. Tu peux donc reprendre directement l'ontologie de <a href="https://mondo-facto.blogspot.com/2026/12/creer-sa-premiere-ontologie-owl-avec.html">notre tutoriel Protégé</a>.</div>
+
+<h2>2. Le programme Java pas à pas</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Charger l&#x27;ontologie</h3><p><code>RDFDataMgr.loadModel(fichier)</code> lit le fichier et le met en mémoire sous forme de <em>triplets</em> (sujet, propriété, objet). Ici : 40 triplets.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Interroger en SPARQL</h3><p><code>QueryExecution.model(modele).query(requete).build()</code> exécute une requête SELECT. Sur les données brutes, « qui est Auteur ? » ne renvoie <strong>rien</strong>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Ajouter le raisonneur</h3><p><code>ModelFactory.createInfModel(ReasonerRegistry.getOWLReasoner(), donnees)</code> crée un modèle qui contient aussi les triplets <strong>déduits</strong>. La même requête renvoie alors Lina et Nadia.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">4</span>Vérifier la cohérence</h3><p><code>deduit.validate().isValid()</code> signale une contradiction dans l'ontologie, s'il y en a une.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">public static void main(String[] args) {
+        String fichier = args.length &gt; 0 ? args[0] : &quot;donnees/bibliotheque.ttl&quot;;
+
+        // 1. Charger l&#x27;ontologie (Turtle, RDF/XML, OWL... Jena devine le format grâce à l&#x27;extension)
+        Model donnees = RDFDataMgr.loadModel(fichier);
+        System.out.println(&quot;Triplets chargés : &quot; + donnees.size());
+
+        String auteurs = &quot;SELECT ?personne WHERE { ?personne rdf:type :Auteur } ORDER BY ?personne&quot;;
+        String lecteurs = &quot;SELECT ?personne WHERE { ?personne rdf:type :Lecteur } ORDER BY ?personne&quot;;
+
+        // 2. SPARQL sur les données brutes : personne n&#x27;est déclaré « Auteur »
+        afficher(&quot;Auteurs SANS raisonneur&quot;, auteurs, donnees);
+
+        // 3. Ajouter un raisonneur OWL : il calcule les triplets déduits
+        Reasoner raisonneur = ReasonerRegistry.getOWLReasoner();
+        InfModel deduit = ModelFactory.createInfModel(raisonneur, donnees);
+
+        afficher(&quot;Auteurs AVEC raisonneur&quot;, auteurs, deduit);
+        afficher(&quot;Lecteurs AVEC raisonneur&quot;, lecteurs, deduit);
+        afficher(&quot;Livres (Roman est une sous-classe de Livre)&quot;,
+                &quot;SELECT ?livre WHERE { ?livre rdf:type :Livre FILTER isIRI(?livre) } ORDER BY ?livre&quot;, deduit);</pre>
+<p>Le fichier complet (avec la méthode <code>afficher</code> qui met les résultats en tableau) est dans le ZIP.</p>
+
+<h2>3. Lancer l'exemple</h2>
+<p><strong>Avec Maven</strong> (le <code>pom.xml</code> est fourni, dépendance <code>apache-jena-libs</code> 6.3.0) :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">mvn -q compile exec:java</pre>
+<p><strong>Sans Maven</strong> : télécharge Apache Jena sur <a href="https://jena.apache.org/download/" target="_blank" rel="noopener">le site officiel</a>,
+décompresse-le, indique son dossier dans la variable <code>JENA_HOME</code>, puis double-clique sur <code>lancer.bat</code>
+(Windows) ou lance <code>sh lancer.sh</code> (Linux, macOS).</p>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> Jena 6 demande <strong>Java 21</strong> au minimum. Avec Java 17, utilise Jena 5 (même code) ou installe un JDK 21 gratuit (par exemple Microsoft Build of OpenJDK ou Eclipse Temurin).</div>
+
+<h2>4. Le résultat</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">Triplets chargés : 40
+
+== Auteurs SANS raisonneur ==
+------------
+| personne |
+============
+------------
+
+== Auteurs AVEC raisonneur ==
+------------
+| personne |
+============
+| :Lina    |
+| :Nadia   |
+------------
+
+== Lecteurs AVEC raisonneur ==
+------------
+| personne |
+============
+| :Karim   |
+| :Lina    |
+------------
+
+== Livres (Roman est une sous-classe de Livre) ==
+-------------
+| livre     |
+=============
+| :LeVoyage |
+| :Poemes   |
+-------------
+
+Ontologie cohérente : true</pre>
+<p>Sans raisonneur : aucun auteur. Avec raisonneur : <strong>Lina et Nadia</strong> sont des Auteurs, <strong>Karim et Lina</strong>
+des Lecteurs, et <em>LeVoyage</em>, déclaré Roman, est aussi un Livre. C'est toute la force d'une ontologie : on écrit des règles
+une fois, le raisonneur en tire les conséquences.</p>
+
+<h2>Aller plus loin</h2>
+<p>Pour un mémoire ou un projet complet, le pack <strong>Ontologies OWL avec Protégé</strong> contient un guide pas à pas, une
+ontologie plus riche, les requêtes SPARQL et les déductions vérifiées.</p>
+<p style="text-align:center;margin:18px 0"><a href="https://payhip.com/b/YHUwK" target="_blank" rel="noopener" style="display:inline-block;background:#0b1d42;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">Guide + pack Ontologies OWL — 9 €</a></p>
+
+<h2>Questions fréquentes</h2><h3>Quelle différence entre Jena et Protégé ?</h3><p>Protégé est un éditeur pour <em>créer</em> l'ontologie à la souris ; Jena est une bibliothèque pour l'<em>utiliser</em> dans un programme Java.</p><h3>Pourquoi des « _:b0 » apparaissent dans mes résultats ?</h3><p>Ce sont des nœuds anonymes que le raisonneur crée pour ses calculs. Ajoute <code>FILTER isIRI(?x)</code> dans la requête pour ne garder que les vraies ressources, comme dans l'exemple.</p><h3>Le raisonneur intégré suffit-il ?</h3><p>Pour apprendre et pour des ontologies de taille raisonnable, oui. Pour des ontologies OWL 2 très riches, on utilise un raisonneur complet comme HermiT ou Pellet (via l'OWL API).</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un mémoire ou un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 04/12/2026 avec Apache Jena 6.3.0 et Java 21. Données fictives.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/apache-jena-en-java-charger-une.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="creer-sa-premiere-ontologie-owl-avec-protege-classes-proprietes.html">Créer sa première ontologie OWL avec Protégé : classes, propriétés et raisonneur (exemple complet)</a></li><li><a href="java-exception-in-thread-main.html">Java : « Exception in thread main » — lire la trace et corriger l&#x27;erreur (code à télécharger)</a></li><li><a href="java-comparer-deux-chaines-ou-equals.html">Java : comparer deux chaînes (== ou equals ?) — le piège expliqué, code à télécharger</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>

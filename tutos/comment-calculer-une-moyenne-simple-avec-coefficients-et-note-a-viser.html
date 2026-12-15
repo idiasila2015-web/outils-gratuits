@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comment calculer une moyenne : simple, avec coefficients et note à viser (avec calculateur)</title>
+<meta name="description" content="Moyenne simple, moyenne pondérée par coefficients, note à obtenir au prochain contrôle : formules, exemples et calculateur.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/comment-calculer-une-moyenne-simple-avec-coefficients-et-note-a-viser.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Comment calculer une moyenne : simple, avec coefficients et note à viser (avec calculateur)">
+<meta property="og:description" content="Moyenne simple, moyenne pondérée par coefficients, note à obtenir au prochain contrôle : formules, exemples et calculateur."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/comment-calculer-une-moyenne-simple-avec-coefficients-et-note-a-viser.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Comment calculer une moyenne : simple, avec coefficients et note à viser (avec calculateur)", "description": "Moyenne simple, moyenne pondérée par coefficients, note à obtenir au prochain contrôle : formules, exemples et calculateur.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment calculer une moyenne dans Excel ?", "acceptedAnswer": {"@type": "Answer", "text": "Moyenne simple : =MOYENNE(B2:B10). Avec coefficients (notes en B, coefficients en C) : =SOMMEPROD(B2:B10;C2:C10)/SOMME(C2:C10)."}}, {"@type": "Question", "name": "Comment calculer une moyenne avec la calculatrice ?", "acceptedAnswer": {"@type": "Answer", "text": "Tape (14 × 3 + 11 × 2 + 16 × 1) ÷ 6 en mettant bien les parenthèses autour de la somme, sinon la calculatrice ne divise que le dernier terme."}}, {"@type": "Question", "name": "Quelle différence entre moyenne et médiane ?", "acceptedAnswer": {"@type": "Answer", "text": "La moyenne additionne tout puis divise. La médiane est la valeur du milieu quand on range les valeurs dans l'ordre : elle n'est presque pas influencée par une valeur extrême."}}, {"@type": "Question", "name": "Comment calculer la moyenne de plusieurs pourcentages ?", "acceptedAnswer": {"@type": "Answer", "text": "Uniquement si les totaux sont égaux. Sinon, additionne les parties et les totaux avant de diviser (voir notre tutoriel sur les pourcentages)."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Tutoriels pratiques</p>
+<h1>Comment calculer une moyenne : simple, avec coefficients et note à viser (avec calculateur)</h1>
+
+<article class="tuto">
+<p>Bulletin scolaire, note de partiel, notes d'un concours, dépenses du mois… Calculer une moyenne est simple, mais les <strong>coefficients</strong> et quelques pièges font souvent tomber dans l'erreur. Voici les 3 méthodes à connaître, avec des exemples calculés pas à pas et un calculateur en bas de page.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 5 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p>
+
+<h2>1. La moyenne simple</h2>
+<p>On additionne toutes les valeurs, puis on divise par le nombre de valeurs.</p>
+<p style="text-align:center;font-size:120%;background:#f5f5f5;padding:10px;border-radius:6px;color:#222"><strong>moyenne = somme des notes ÷ nombre de notes</strong></p>
+<p><strong>Exemple :</strong> notes 12, 15, 9, 14 → (12 + 15 + 9 + 14) ÷ 4
+= 50 ÷ 4 = <strong>12,5</strong>.</p>
+
+<h2>2. La moyenne avec coefficients (moyenne pondérée)</h2>
+<p>Un coefficient indique <strong>combien de fois une note compte</strong>. Une note coefficient 3 pèse trois fois plus
+qu'une note coefficient 1.</p>
+<p style="text-align:center;font-size:120%;background:#f5f5f5;padding:10px;border-radius:6px;color:#222"><strong>moyenne = (note₁ × coef₁ + note₂ × coef₂ + …) ÷ (coef₁ + coef₂ + …)</strong></p>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Multiplier chaque note par son coefficient</h3><p>Maths : 14 × 3 = 42 ; Français : 11 × 2 = 22 ; Anglais : 16 × 1 = 16.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Additionner ces produits</h3><p>14 × 3 + 11 × 2 + 16 × 1 = <strong>80</strong> points.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Additionner les coefficients</h3><p>3 + 2 + 1 = <strong>6</strong>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">4</span>Diviser</h3><p>80 ÷ 6 ≈ <strong>13,33</strong>. Sans les coefficients, on aurait trouvé 13,67 : la bonne note d'anglais compte moins, la note de maths compte plus.</p>
+<div style="text-align:center;margin:18px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" width="100%" style="max-width:460px" role="img"
+ aria-label="Moyenne avec coefficients"><rect width="440" height="240" fill="#fff"/>
+<text x="220" y="22" text-anchor="middle" font-size="16" font-weight="bold" fill="#1565c0">Un coefficient 3 = la note compte 3 fois</text>
+<rect x="30" y="88" width="52" height="112" rx="3" fill="#1565c0" opacity="0.85"/><text x="56" y="80" text-anchor="middle" font-size="13" fill="#222">14</text><rect x="88" y="88" width="52" height="112" rx="3" fill="#1565c0" opacity="0.85"/><text x="114" y="80" text-anchor="middle" font-size="13" fill="#222">14</text><rect x="146" y="88" width="52" height="112" rx="3" fill="#1565c0" opacity="0.85"/><text x="172" y="80" text-anchor="middle" font-size="13" fill="#222">14</text><text x="114.0" y="222" text-anchor="middle" font-size="13" fill="#1565c0">Maths (coef. 3)</text><rect x="218" y="112" width="52" height="88" rx="3" fill="#f57c00" opacity="0.85"/><text x="244" y="104" text-anchor="middle" font-size="13" fill="#222">11</text><rect x="276" y="112" width="52" height="88" rx="3" fill="#f57c00" opacity="0.85"/><text x="302" y="104" text-anchor="middle" font-size="13" fill="#222">11</text><text x="273.0" y="222" text-anchor="middle" font-size="13" fill="#f57c00">Français (coef. 2)</text><rect x="348" y="72" width="52" height="128" rx="3" fill="#2e7d32" opacity="0.85"/><text x="374" y="64" text-anchor="middle" font-size="13" fill="#222">16</text><text x="374.0" y="222" text-anchor="middle" font-size="13" fill="#2e7d32">Anglais (coef. 1)</text>
+<line x1="20" y1="93.3" x2="425" y2="93.3" stroke="#c62828" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="425" y="87.3" text-anchor="end" font-size="13" font-weight="bold" fill="#c62828">moyenne ≈ 13,33</text>
+</svg><div style="font-size:90%;color:#555;margin-top:4px"><em>Chaque note est répétée autant de fois que son coefficient, puis on fait la moyenne</em></div></div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> on divise par la <strong>somme des coefficients</strong>, jamais par le nombre de matières. Ici, diviser 80 par 3 donnerait 26,67, ce qui est impossible sur 20.</div>
+
+<h2>3. Quelle note viser au prochain contrôle ?</h2>
+<p>Tu connais ta moyenne actuelle et tu veux savoir la note qu'il te faut pour atteindre un objectif.</p>
+<p style="text-align:center;font-size:120%;background:#f5f5f5;padding:10px;border-radius:6px;color:#222"><strong>note à viser = (objectif × coefs au total − moyenne actuelle × coefs actuels) ÷ coef du contrôle</strong></p>
+<p><strong>Exemple :</strong> moyenne actuelle 11 sur 6 coefficients, prochain contrôle coefficient 2,
+objectif 12. Note à viser = (12 × 8 − 11 × 6) ÷ 2
+= (96 − 66) ÷ 2 = <strong>15</strong>.</p>
+<div style="background:#eef4fb;border-left:4px solid #1565c0;padding:10px 14px;margin:14px 0;color:#222"><strong>ℹ️ Bon à savoir :</strong> si le résultat dépasse 20, l'objectif ne peut pas être atteint avec ce seul contrôle.</div>
+
+<h2>Notes sur des barèmes différents (sur 10, sur 40…)</h2>
+<p>Ramène d'abord chaque note sur 20 : une note sur 10 se multiplie par 2, une note sur 40 se divise par 2.
+<strong>Exemple :</strong> 7/10 devient 14/20. Vérifie toutefois la règle de ton établissement : certains additionnent
+les points (7 + 15 sur 30), ce qui ne donne pas toujours le même résultat.</p>
+
+<h2>Les pièges à éviter</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>La moyenne de deux moyennes</h3><p>Une classe de 20 élèves a 12 de moyenne, une autre de 10 élèves a 15. La moyenne des 30 élèves n'est pas 13,5 mais (20 × 12 + 10 × 15) ÷ 30 = <strong>13</strong> : chaque groupe pèse selon son effectif.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Une valeur extrême fausse la moyenne</h3><p>Salaires 1 500, 1 600, 1 700, 1 800, 9 000 € : moyenne = <strong>3 120 €</strong>, alors que 4 personnes sur 5 gagnent moins de 2 000 €. La <strong>médiane</strong> (valeur du milieu) vaut 1 700 € et décrit mieux la situation.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Oublier une note à zéro</h3><p>Un zéro (devoir non rendu) compte comme une note : il faut l'inclure dans la somme et dans le nombre de notes.</p>
+
+
+<div style="border:2px solid #1565c0;border-radius:10px;padding:14px;max-width:520px;margin:18px auto;background:#f7faff;color:#222">
+<strong>🧮 Calculateur de moyenne</strong>
+<p style="margin:8px 0 4px">Une ligne par note : <em>note coefficient</em> (coefficient facultatif, 1 par défaut).</p>
+<textarea id="mfN" rows="5" style="width:100%;max-width:300px">14 3
+11 2
+16 1</textarea><br>
+<button type="button" onclick="mfMoy()">Calculer</button>
+<p id="mfM" style="font-weight:bold;color:#1565c0">Moyenne = 13,33</p>
+</div>
+<script>
+function mfMoy(){
+  var s=0,c=0,l=document.getElementById('mfN').value.split('\n');
+  for(var i=0;i<l.length;i++){var p=l[i].trim().replace(/,/g,'.').split(/\s+/);
+    var n=parseFloat(p[0]),k=p.length>1?parseFloat(p[1]):1;
+    if(!isNaN(n)&&!isNaN(k)&&k>0){s+=n*k;c+=k;}}
+  document.getElementById('mfM').textContent=c?'Moyenne = '+(Math.round(s/c*100)/100).toLocaleString('fr-FR'):'—';
+}
+</script>
+
+
+<h2>Questions fréquentes</h2><h3>Comment calculer une moyenne dans Excel ?</h3><p>Moyenne simple : <code>=MOYENNE(B2:B10)</code>. Avec coefficients (notes en B, coefficients en C) : <code>=SOMMEPROD(B2:B10;C2:C10)/SOMME(C2:C10)</code>.</p><h3>Comment calculer une moyenne avec la calculatrice ?</h3><p>Tape (14 × 3 + 11 × 2 + 16 × 1) ÷ 6 en mettant bien les parenthèses autour de la somme, sinon la calculatrice ne divise que le dernier terme.</p><h3>Quelle différence entre moyenne et médiane ?</h3><p>La moyenne additionne tout puis divise. La médiane est la valeur du milieu quand on range les valeurs dans l'ordre : elle n'est presque pas influencée par une valeur extrême.</p><h3>Comment calculer la moyenne de plusieurs pourcentages ?</h3><p>Uniquement si les totaux sont égaux. Sinon, additionne les parties et les totaux avant de diviser (voir notre tutoriel sur les pourcentages).</p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/comment-calculer-une-moyenne-simple.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="comment-calculer-un-pourcentage-methode-simple-hausse-baisse-et-taux.html">Comment calculer un pourcentage : méthode simple, hausse, baisse et taux d&#x27;évolution (avec calculateur)</a></li><li><a href="calcul-de-la-tva-passer-du-ht-au-ttc-et-inverse-en-10-secondes.html">Calcul de la TVA : passer du HT au TTC (et inverse) en 10 secondes, avec calculateur France, Belgique, Suisse, Maghreb</a></li><li><a href="sage-100-et-sql-server-5-requetes-pour-analyser-tes-ventes-et-ton.html">Sage 100 et SQL Server : 5 requêtes pour analyser tes ventes et ton stock (sans rien casser)</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C# : NullReferenceException « La référence d&#x27;objet n&#x27;est pas définie à une instance d&#x27;un objet » — 4 causes, 5 corrections (code à télécharger)</title>
+<meta name="description" content="Corriger l&#x27;erreur C# NullReferenceException (« La référence d&#x27;objet n&#x27;est pas définie à une instance d&#x27;un objet », Object reference not set to an instance of an object) : les 4 causes fréquentes, trouver la ligne fautive, l&#x27;avertissement CS8602, et les corrections ?. ?? ??= et = new(). Code testé, gratuit.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/csharp-nullreferenceexception-la-reference-d-objet-n-est-pas-definie.html">
+<meta property="og:type" content="article"><meta property="og:title" content="C# : NullReferenceException « La référence d&#x27;objet n&#x27;est pas définie à une instance d&#x27;un objet » — 4 causes, 5 corrections (code à télécharger)">
+<meta property="og:description" content="Corriger l&#x27;erreur C# NullReferenceException (« La référence d&#x27;objet n&#x27;est pas définie à une instance d&#x27;un objet », Object reference not set to an instance of an object) : les 4 causes fréquentes, trouver la ligne fautive, l&#x27;avertissement CS8602, et les corrections ?. ?? ??= et = new(). Code testé, gratuit."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/csharp-nullreferenceexception-la-reference-d-objet-n-est-pas-definie.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "C# : NullReferenceException « La référence d'objet n'est pas définie à une instance d'un objet » — 4 causes, 5", "description": "Corriger l'erreur C# NullReferenceException (« La référence d'objet n'est pas définie à une instance d'un objet », Object reference not set to an instance of an object) : les 4 causes fréquentes, trouver la ligne fautive, l'avertissement CS8602, et les corrections ?. ?? ??= et = new(). Code testé, g", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Que veut dire « La référence d'objet n'est pas définie à une instance d'un objet » ?", "acceptedAnswer": {"@type": "Answer", "text": "Que tu utilises une variable qui vaut null : elle ne contient aucun objet. C'est la NullReferenceException de .NET, en anglais « Object reference not set to an instance of an object »."}}, {"@type": "Question", "name": "Comment savoir quelle variable est null ?", "acceptedAnswer": {"@type": "Answer", "text": "Lis le numéro de ligne dans la pile d'appels, puis examine chaque élément avant un point sur cette ligne (débogueur de Visual Studio, ou découpe la ligne). Les avertissements CS8602 du compilateur la désignent souvent à l'avance."}}, {"@type": "Question", "name": "Pourquoi ma liste est null alors que j'ai fait new ?", "acceptedAnswer": {"@type": "Answer", "text": "Parce que new MaClasse() ne crée pas les listes qu'elle contient. Initialise-les dans la classe : public List<string> Emprunts {{ get; set; }} = new();."}}, {"@type": "Question", "name": "Est-ce la même erreur en VB.NET, ASP.NET ou Unity ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, c'est la même exception .NET : mêmes causes, mêmes corrections (en VB.NET, on teste avec Is Nothing)."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>C# : NullReferenceException « La référence d&#x27;objet n&#x27;est pas définie à une instance d&#x27;un objet » — 4 causes, 5 corrections (code à télécharger)</h1>
+<div class="liens"><a class="second" href="https://youtu.be/kpv7VeQ7ATQ" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/csharp/nullreferenceexception" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Ton programme C# s'arrête sur <strong>System.NullReferenceException : La référence d'objet n'est pas définie à une instance d'un objet</strong> (en anglais : <em>Object reference not set to an instance of an object</em>) ? Cela veut dire une seule chose : sur la ligne fautive, tu utilises un objet qui vaut <code>null</code>. Voici les 4 causes qu'on retrouve dans presque tous les cas, comment trouver la bonne variable, et 5 façons propres de corriger. Exemple complet, testé, à télécharger.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 10 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p><p><strong>Matériel :</strong></p><ul><li>SDK .NET 6 ou plus (gratuit)</li><li>Visual Studio, VS Code ou un simple terminal</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/csharp/nullreferenceexception" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/kpv7VeQ7ATQ" title="C# : NullReferenceException « La référence d&#x27;objet n&#x27;est pas définie à une instance d&#x27;un objet » — 4 causes, 5 corrections (code à télécharger)" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+<h2>1. Ce que veut dire l'erreur</h2>
+<p>Une variable de type classe (une <code>string</code>, une <code>List</code>, un objet à toi…) contient soit un objet,
+soit <code>null</code> (« rien »). Dès que tu écris <code>variable.Quelquechose</code> alors qu'elle vaut <code>null</code>,
+.NET lève une <code>NullReferenceException</code>. Le message ne dit pas <em>quelle</em> variable : il faut la trouver
+sur la ligne indiquée.</p>
+<div style="background:#eef4fb;border-left:4px solid #1565c0;padding:10px 14px;margin:14px 0;color:#222"><strong>ℹ️ Bon à savoir :</strong> <strong>Message en anglais ou en français ?</strong> Avec .NET 5 à 9, le message est en anglais (c'est ce que montre l'exemple, lancé le 13/12/2026 avec .NET 9). La phrase française vient du .NET Framework installé en français. C'est la même erreur, les corrections sont les mêmes.</div>
+
+<h2>2. Les 4 causes les plus fréquentes</h2>
+<p><strong>A. Une variable qui n'a jamais reçu d'objet</strong> (un champ resté vide, une valeur oubliée) :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Cause A : une variable qui n&#x27;a jamais reçu d&#x27;objet
+Essayer(&quot;A. variable jamais remplie&quot;, () =&gt;
+{
+    string? titre = null;              // par exemple : un champ de formulaire resté vide
+    Console.WriteLine(titre.Length);   // le compilateur avertit (CS8602), mais compile quand même
+});</pre>
+<p><strong>B. L'objet existe, mais pas sa liste intérieure.</strong> C'est le piège le plus courant : <code>new Lecteur()</code>
+crée le lecteur, <em>pas</em> la liste <code>Emprunts</code> qu'il contient.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Cause B : l&#x27;objet existe, mais pas sa liste intérieure
+Essayer(&quot;B. liste intérieure jamais créée&quot;, () =&gt;
+{
+    var lecteur = new LecteurMalFait { Nom = &quot;Lecteur fictif 1&quot; };
+    lecteur.Emprunts.Add(&quot;Le Petit Prince&quot;);   // Emprunts vaut null : new LecteurMalFait() ne l&#x27;a pas créée
+});</pre>
+<p><strong>C. Une recherche qui ne trouve rien.</strong> <code>FirstOrDefault</code>, <code>Find</code>, une requête en
+base… renvoient <code>null</code> quand il n'y a pas de résultat.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Cause C : une recherche qui ne trouve rien renvoie null
+Essayer(&quot;C. recherche sans résultat&quot;, () =&gt;
+{
+    var livre = Catalogue.FirstOrDefault(l =&gt; l.Code == &quot;ZZZ-999&quot;);   // aucun livre n&#x27;a ce code -&gt; null
+    Console.WriteLine(livre.Titre);
+});</pre>
+<p><strong>D. Une case de tableau jamais remplie.</strong> <code>new string?[3]</code> crée trois cases qui valent toutes
+<code>null</code>.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Cause D : une case de tableau jamais remplie
+Essayer(&quot;D. case de tableau vide&quot;, () =&gt;
+{
+    var etageres = new string?[3];     // trois cases, toutes à null au départ
+    etageres[0] = &quot;Romans&quot;;
+    Console.WriteLine(etageres[1].ToUpper());
+});</pre>
+
+<h2>3. Trouver la variable qui vaut null</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Lire le numéro de ligne</h3><p>La pile d'appels (<em>StackTrace</em>) indique le fichier et la ligne. Dans Visual Studio, le débogueur s'arrête directement dessus. L'exemple affiche ce numéro pour chaque cause.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Regarder chaque point de la ligne</h3><p>Sur <code>a.B.C()</code>, c'est <code>a</code> ou <code>a.B</code> qui vaut null. Survole-les avec la souris dans le débogueur, ou découpe la ligne en plusieurs lignes.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Lire les avertissements CS8602</h3><p>Avec <code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code> (activé par défaut dans les nouveaux projets), le compilateur affiche « Déréférencement d'une éventuelle référence null ». Dans l'exemple, les 4 avertissements tombent <strong>exactement</strong> sur les 4 lignes qui plantent : 20, 27, 34 et 42.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">4</span>Remonter d&#x27;où vient la valeur</h3><p>Qui aurait dû remplir la variable ? Un constructeur, une recherche, un formulaire, un fichier ? C'est là qu'il faut corriger, pas seulement sur la ligne qui plante.</p>
+
+<h2>4. Les 5 corrections propres</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Correction 1 : vérifier avant d&#x27;utiliser (is null / is not null)
+var trouve = Catalogue.FirstOrDefault(l =&gt; l.Code == &quot;ZZZ-999&quot;);
+if (trouve is null)
+    Console.WriteLine(&quot;1. is null      : aucun livre avec le code ZZZ-999&quot;);
+else
+    Console.WriteLine($&quot;1. is null      : {trouve.Titre}&quot;);
+
+// Correction 2 : l&#x27;opérateur ?. (renvoie null au lieu de planter)
+string? titreVide = null;
+int? longueur = titreVide?.Length;
+Console.WriteLine($&quot;2. ?.           : titreVide?.Length vaut {(longueur is null ? &quot;null&quot; : longueur)} (pas d&#x27;erreur)&quot;);
+
+// Correction 3 : l&#x27;opérateur ?? (une valeur de secours)
+string affiche = trouve?.Titre ?? &quot;(titre inconnu)&quot;;
+Console.WriteLine($&quot;3. ?? secours   : {affiche}&quot;);
+
+// Correction 4 : ??= (créer seulement si c&#x27;est encore null)
+var lecteur2 = new LecteurMalFait { Nom = &quot;Lecteur fictif 2&quot; };
+lecteur2.Emprunts ??= new List&lt;string&gt;();
+lecteur2.Emprunts.Add(&quot;Le Petit Prince&quot;);
+Console.WriteLine($&quot;4. ??=          : {lecteur2.Nom} a {lecteur2.Emprunts.Count} emprunt(s)&quot;);
+
+// Correction 5 : la vraie solution, initialiser à la création (= new())
+var lecteur3 = new LecteurBienFait { Nom = &quot;Lecteur fictif 3&quot; };
+lecteur3.Emprunts.Add(&quot;Vingt mille lieues sous les mers&quot;);
+lecteur3.Emprunts.Add(&quot;Le Comte de Monte-Cristo&quot;);
+Console.WriteLine($&quot;5. = new()      : {lecteur3.Nom} a {lecteur3.Emprunts.Count} emprunt(s)&quot;);</pre>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>&lt;code&gt;is null&lt;/code&gt;</h3><p>Vérifier avant d'utiliser, et décider quoi faire quand il n'y a rien (message, valeur vide…).</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>&lt;code&gt;?.&lt;/code&gt;</h3><p><code>titre?.Length</code> renvoie <code>null</code> au lieu de planter. Pratique pour lire, mais le résultat peut lui-même être null.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>&lt;code&gt;??&lt;/code&gt;</h3><p>Une valeur de secours : <code>livre?.Titre ?? "(titre inconnu)"</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">4</span>&lt;code&gt;??=&lt;/code&gt;</h3><p>Créer l'objet seulement s'il est encore null : <code>Emprunts ??= new List&lt;string&gt;();</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">5</span>&lt;code&gt;= new()&lt;/code&gt;</h3><p>La vraie solution pour les listes : les créer en même temps que l'objet, ainsi elles ne sont <strong>jamais</strong> null (classe <code>LecteurBienFait</code>).</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Bon : la liste est créée en même temps que l&#x27;objet.
+class LecteurBienFait
+{
+    public string Nom { get; set; } = &quot;&quot;;
+    public List&lt;string&gt; Emprunts { get; set; } = new();
+}</pre>
+
+<h2>5. Bonus : un message qui dit QUOI est null</h2>
+<p>À l'entrée d'une méthode, <code>ArgumentNullException.ThrowIfNull(titre)</code> (.NET 6 et plus) refuse tout de suite un
+paramètre null, avec son nom dans le message : bien plus facile à corriger qu'une NullReferenceException trois méthodes
+plus loin.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void Enregistrer(string? titre)
+{
+    ArgumentNullException.ThrowIfNull(titre);   // .NET 6 et plus
+    Console.WriteLine($&quot;Enregistré : {titre}&quot;);
+}</pre>
+
+<h2>6. Le résultat</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">=== 1. Quatre façons de provoquer l&#x27;erreur ===
+A. variable jamais remplie : NullReferenceException à la ligne 20 de Program.cs
+   message de .NET : Object reference not set to an instance of an object.
+B. liste intérieure jamais créée : NullReferenceException à la ligne 27 de Program.cs
+C. recherche sans résultat : NullReferenceException à la ligne 34 de Program.cs
+D. case de tableau vide : NullReferenceException à la ligne 42 de Program.cs
+
+=== 2. Les corrections ===
+1. is null      : aucun livre avec le code ZZZ-999
+2. ?.           : titreVide?.Length vaut null (pas d&#x27;erreur)
+3. ?? secours   : (titre inconnu)
+4. ??=          : Lecteur fictif 2 a 1 emprunt(s)
+5. = new()      : Lecteur fictif 3 a 2 emprunt(s)
+
+=== 3. Bonus : un message clair au lieu de NullReferenceException ===
+ArgumentNullException, paramètre « titre » : on sait tout de suite QUOI est null</pre>
+
+<h2>Ce qu'il ne faut pas faire</h2>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Entourer la ligne d'un try/catch vide</strong> : l'erreur disparaît de l'écran, pas du programme. Les données restent fausses. Corrige la cause (l'objet jamais créé).</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Mettre des <code>!</code> partout</strong> (<code>titre!.Length</code>) : l'opérateur <code>!</code> fait seulement taire l'avertissement du compilateur, il ne crée aucun objet. Le programme plante toujours.</div>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://learn.microsoft.com/fr-fr/dotnet/api/system.nullreferenceexception" target="_blank" rel="noopener">Classe NullReferenceException</a> ·
+<a href="https://learn.microsoft.com/fr-fr/dotnet/csharp/nullable-references" target="_blank" rel="noopener">Types référence nullables</a> ·
+<a href="https://learn.microsoft.com/fr-fr/dotnet/csharp/language-reference/operators/null-coalescing-operator" target="_blank" rel="noopener">Opérateurs ?? et ??=</a> ·
+<a href="https://dotnet.microsoft.com/download" target="_blank" rel="noopener">Télécharger .NET</a> (Microsoft Learn)</p>
+
+<h2>Questions fréquentes</h2><h3>Que veut dire « La référence d&#x27;objet n&#x27;est pas définie à une instance d&#x27;un objet » ?</h3><p>Que tu utilises une variable qui vaut <code>null</code> : elle ne contient aucun objet. C'est la NullReferenceException de .NET, en anglais « Object reference not set to an instance of an object ».</p><h3>Comment savoir quelle variable est null ?</h3><p>Lis le numéro de ligne dans la pile d'appels, puis examine chaque élément avant un point sur cette ligne (débogueur de Visual Studio, ou découpe la ligne). Les avertissements CS8602 du compilateur la désignent souvent à l'avance.</p><h3>Pourquoi ma liste est null alors que j&#x27;ai fait new ?</h3><p>Parce que <code>new MaClasse()</code> ne crée pas les listes qu'elle contient. Initialise-les dans la classe : <code>public List&lt;string&gt; Emprunts {{ get; set; }} = new();</code>.</p><h3>Est-ce la même erreur en VB.NET, ASP.NET ou Unity ?</h3><p>Oui, c'est la même exception .NET : mêmes causes, mêmes corrections (en VB.NET, on teste avec <code>Is Nothing</code>).</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 13/12/2026 avec le SDK .NET 9. Données fictives.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/c-nullreferenceexception-la-reference.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="csharp-lire-et-ecrire-un-fichier-csv-sans-bibliotheque-textfieldparser.html">C# : lire et écrire un fichier CSV sans bibliothèque (TextFieldParser, code à télécharger)</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li><li><a href="sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</a></li><li><a href="python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>

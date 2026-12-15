@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sage 100 et SQL Server : 5 requêtes pour analyser tes ventes et ton stock (sans rien casser)</title>
+<meta name="description" content="Chiffre d&#x27;affaires par mois, top articles, meilleurs clients, ventes par famille et stock valorisé : 5 requêtes SQL prêtes à l&#x27;emploi sur une base Sage 100 Gestion commerciale, en lecture seule.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/sage-100-et-sql-server-5-requetes-pour-analyser-tes-ventes-et-ton.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Sage 100 et SQL Server : 5 requêtes pour analyser tes ventes et ton stock (sans rien casser)">
+<meta property="og:description" content="Chiffre d&#x27;affaires par mois, top articles, meilleurs clients, ventes par famille et stock valorisé : 5 requêtes SQL prêtes à l&#x27;emploi sur une base Sage 100 Gestion commerciale, en lecture seule."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/sage-100-et-sql-server-5-requetes-pour-analyser-tes-ventes-et-ton.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Sage 100 et SQL Server : 5 requêtes pour analyser tes ventes et ton stock (sans rien casser)", "description": "Chiffre d'affaires par mois, top articles, meilleurs clients, ventes par famille et stock valorisé : 5 requêtes SQL prêtes à l'emploi sur une base Sage 100 Gestion commerciale, en lecture seule.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Est-ce que ces requêtes marchent sur toutes les versions de Sage 100 ?", "acceptedAnswer": {"@type": "Answer", "text": "La structure de ces tables est la même depuis de nombreuses versions de Sage 100 Gestion commerciale. Elles sont écrites pour SQL Server 2016 et plus récent."}}, {"@type": "Question", "name": "Je n'ai pas SSMS, comment faire ?", "acceptedAnswer": {"@type": "Answer", "text": "SSMS est gratuit sur le site officiel de Microsoft. Il faut aussi un compte SQL autorisé à lire la base : demande-le à la personne qui gère le serveur."}}, {"@type": "Question", "name": "Et si je veux un vrai état mis en page ?", "acceptedAnswer": {"@type": "Answer", "text": "Les requêtes donnent les chiffres ; pour un état avec logo, sous-totaux et mise en page, Sage propose l'Édition pilotée. Nous pouvons t'aider à distance : voir la page Assistance à distance du blog."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>Sage 100 et SQL Server : 5 requêtes pour analyser tes ventes et ton stock (sans rien casser)</h1>
+
+<article class="tuto">
+
+<p>Sage 100 Gestion commerciale range tout dans une base <strong>SQL Server</strong>. Avec quelques requêtes, tu obtiens en une seconde des chiffres qu'il faut parfois plusieurs états pour sortir : chiffre d'affaires par mois, meilleurs articles, meilleurs clients, ventes par famille, stock valorisé. Voici les 5 requêtes les plus utiles, prêtes à copier-coller.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 15 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> intermédiaire</p><p><strong>Matériel :</strong></p><ul><li>SQL Server Management Studio (SSMS), gratuit sur le site de Microsoft</li><li>un accès en lecture à la base Sage</li></ul>
+
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>lecture seule</strong> : ces requêtes ne font que des <code>SELECT</code>. Ne lance jamais de <code>UPDATE</code>, <code>DELETE</code> ou <code>INSERT</code> sur une base Sage : tu risques de casser la cohérence des documents et du stock. Pour modifier des données, passe toujours par Sage.</div>
+
+<h2>Les tables à connaître</h2>
+<table style="border-collapse:collapse;width:100%">
+<tr style="background:#0b1d42;color:#fff"><th style="padding:6px">Table</th><th style="padding:6px">Contenu</th></tr>
+<tr><td style="padding:6px;border:1px solid #ddd"><code>F_DOCENTETE</code></td><td style="padding:6px;border:1px solid #ddd">en-têtes des documents (devis, BL, factures…)</td></tr>
+<tr><td style="padding:6px;border:1px solid #ddd"><code>F_DOCLIGNE</code></td><td style="padding:6px;border:1px solid #ddd">lignes des documents : article, quantité, montant HT, date, tiers</td></tr>
+<tr><td style="padding:6px;border:1px solid #ddd"><code>F_ARTICLE</code> / <code>F_FAMILLE</code></td><td style="padding:6px;border:1px solid #ddd">articles et familles</td></tr>
+<tr><td style="padding:6px;border:1px solid #ddd"><code>F_COMPTET</code></td><td style="padding:6px;border:1px solid #ddd">tiers : clients, fournisseurs</td></tr>
+<tr><td style="padding:6px;border:1px solid #ddd"><code>F_ARTSTOCK</code> / <code>F_DEPOT</code></td><td style="padding:6px;border:1px solid #ddd">stock par article et par dépôt</td></tr>
+</table>
+<p>Dans les lignes de documents, <code>DO_Domaine = 0</code> désigne les <strong>ventes</strong> (1 = achats) et
+<code>DO_Type</code> le type de document : <strong>6 = facture, 7 = facture comptabilisée</strong>. Filtrer sur ces deux
+valeurs donne le chiffre d'affaires facturé.</p>
+
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Ouvrir SSMS et se connecter</h3><p>Lance SQL Server Management Studio, connecte-toi au serveur où se trouve la base Sage (souvent le serveur de l'entreprise), puis choisis la base de ta société dans la liste en haut à gauche.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Nouvelle requête</h3><p>Bouton <strong>Nouvelle requête</strong>, colle une des requêtes ci-dessous, puis <strong>F5</strong>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Exporter vers Excel</h3><p>Clic droit sur le résultat › <strong>Copier avec les en-têtes</strong>, puis colle dans Excel.</p>
+
+<h2>1. Chiffre d&#x27;affaires HT par mois</h2><pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.45">SELECT YEAR(DO_Date) AS Annee, MONTH(DO_Date) AS Mois, SUM(DL_MontantHT) AS CA_HT
+FROM F_DOCLIGNE
+WHERE DO_Domaine = 0          -- ventes
+  AND DO_Type IN (6, 7)       -- factures et factures comptabilisées
+GROUP BY YEAR(DO_Date), MONTH(DO_Date)
+ORDER BY Annee, Mois;</pre><h2>2. Les 10 articles les plus vendus de l&#x27;année</h2><pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.45">SELECT TOP (10) L.AR_Ref, A.AR_Design,
+       SUM(L.DL_Qte) AS Quantite, SUM(L.DL_MontantHT) AS CA_HT
+FROM F_DOCLIGNE L
+JOIN F_ARTICLE A ON A.AR_Ref = L.AR_Ref
+WHERE L.DO_Domaine = 0 AND L.DO_Type IN (6, 7)
+  AND L.DO_Date &gt;= &#x27;20260101&#x27; AND L.DO_Date &lt; &#x27;20270101&#x27;
+GROUP BY L.AR_Ref, A.AR_Design
+ORDER BY CA_HT DESC;</pre><h2>3. Chiffre d&#x27;affaires par client</h2><pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.45">SELECT C.CT_Num, C.CT_Intitule, SUM(L.DL_MontantHT) AS CA_HT
+FROM F_DOCLIGNE L
+JOIN F_COMPTET C ON C.CT_Num = L.CT_Num
+WHERE L.DO_Domaine = 0 AND L.DO_Type IN (6, 7)
+  AND L.DO_Date &gt;= &#x27;20260101&#x27; AND L.DO_Date &lt; &#x27;20270101&#x27;
+GROUP BY C.CT_Num, C.CT_Intitule
+ORDER BY CA_HT DESC;</pre><h2>4. Ventes par famille d&#x27;articles</h2><pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.45">SELECT F.FA_CodeFamille, F.FA_Intitule,
+       SUM(L.DL_Qte) AS Quantite, SUM(L.DL_MontantHT) AS CA_HT
+FROM F_DOCLIGNE L
+JOIN F_ARTICLE A ON A.AR_Ref = L.AR_Ref
+JOIN F_FAMILLE F ON F.FA_CodeFamille = A.FA_CodeFamille
+WHERE L.DO_Domaine = 0 AND L.DO_Type IN (6, 7)
+  AND L.DO_Date &gt;= &#x27;20260101&#x27; AND L.DO_Date &lt; &#x27;20270101&#x27;
+GROUP BY F.FA_CodeFamille, F.FA_Intitule
+ORDER BY CA_HT DESC;</pre><h2>5. Stock et valeur du stock par dépôt</h2><pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.45">SELECT D.DE_Intitule, COUNT(*) AS Articles_en_stock,
+       SUM(S.AS_QteSto) AS Quantite, SUM(S.AS_MontSto) AS Valeur_stock
+FROM F_ARTSTOCK S
+JOIN F_DEPOT D ON D.DE_No = S.DE_No
+WHERE S.AS_QteSto &lt;&gt; 0
+GROUP BY D.DE_Intitule
+ORDER BY Valeur_stock DESC;</pre>
+
+<div style="background:#e8f5e9;border-left:4px solid #2e7d32;padding:10px 14px;margin:14px 0;color:#222"><strong>💡 Astuce :</strong> change les dates <code>'20260101'</code> et <code>'20270101'</code> pour une autre période. Écris-les toujours au format <code>AAAAMMJJ</code> : c'est le seul format que SQL Server comprend de la même façon quelle que soit la langue.</div>
+<div style="background:#eef4fb;border-left:4px solid #1565c0;padding:10px 14px;margin:14px 0;color:#222"><strong>ℹ️ Bon à savoir :</strong> les <strong>avoirs</strong> sont eux aussi des factures (types 6 et 7). Compare toujours le total de la requête 1 avec un état de Sage sur la même période : s'il y a un écart, regarde comment les avoirs sont saisis dans ta base (champ <code>DO_Provenance</code> de <code>F_DOCENTETE</code>).</div>
+
+<h2>Questions fréquentes</h2><h3>Est-ce que ces requêtes marchent sur toutes les versions de Sage 100 ?</h3><p>La structure de ces tables est la même depuis de nombreuses versions de Sage 100 Gestion commerciale. Elles sont écrites pour SQL Server 2016 et plus récent.</p><h3>Je n&#x27;ai pas SSMS, comment faire ?</h3><p>SSMS est gratuit sur le site officiel de Microsoft. Il faut aussi un compte SQL autorisé à lire la base : demande-le à la personne qui gère le serveur.</p><h3>Et si je veux un vrai état mis en page ?</h3><p>Les requêtes donnent les chiffres ; pour un état avec logo, sous-totaux et mise en page, Sage propose l'Édition pilotée. Nous pouvons t'aider à distance : voir la page Assistance à distance du blog.</p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/sage-100-et-sql-server-5-requetes-pour.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li><li><a href="sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</a></li><li><a href="python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</a></li><li><a href="python-corriger-unicodedecodeerror-utf-8-codec-can-t-decode-byte.html">Python : corriger UnicodeDecodeError (&#x27;utf-8&#x27; codec can&#x27;t decode byte) en lisant un CSV — code à télécharger</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>

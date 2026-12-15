@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerShell : « l&#x27;exécution de scripts est désactivée sur ce système » — la solution sûre (npm, tsc, Activate.ps1)</title>
+<meta name="description" content="Corriger l&#x27;erreur PowerShell « Impossible de charger le fichier… car l&#x27;exécution de scripts est désactivée sur ce système » (npm, tsc, ng, Activate.ps1) sans baisser la sécurité du PC : Bypass pour une fois, Unblock-File, RemoteSigned pour votre compte seulement. Script de test gratuit.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/powershell-l-execution-de-scripts-est-desactivee-sur-ce-systeme.html">
+<meta property="og:type" content="article"><meta property="og:title" content="PowerShell : « l&#x27;exécution de scripts est désactivée sur ce système » — la solution sûre (npm, tsc, Activate.ps1)">
+<meta property="og:description" content="Corriger l&#x27;erreur PowerShell « Impossible de charger le fichier… car l&#x27;exécution de scripts est désactivée sur ce système » (npm, tsc, ng, Activate.ps1) sans baisser la sécurité du PC : Bypass pour une fois, Unblock-File, RemoteSigned pour votre compte seulement. Script de test gratuit."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/powershell-l-execution-de-scripts-est-desactivee-sur-ce-systeme.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "PowerShell : « l'exécution de scripts est désactivée sur ce système » — la solution sûre (npm, tsc, Activate.p", "description": "Corriger l'erreur PowerShell « Impossible de charger le fichier… car l'exécution de scripts est désactivée sur ce système » (npm, tsc, ng, Activate.ps1) sans baisser la sécurité du PC : Bypass pour une fois, Unblock-File, RemoteSigned pour votre compte seulement. Script de test gratuit.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Faut-il être administrateur ?", "acceptedAnswer": {"@type": "Answer", "text": "Non, pas avec -Scope CurrentUser. Il faut l'être seulement pour LocalMachine (tout le PC)."}}, {"@type": "Question", "name": "Pourquoi npm ou tsc déclenchent-ils l'erreur ?", "acceptedAnswer": {"@type": "Answer", "text": "Dans PowerShell, npm et tsc passent par des fichiers npm.ps1 / tsc.ps1. Autre solution : taper npm.cmd, ou utiliser l'invite de commandes (cmd)."}}, {"@type": "Question", "name": "Comment revenir au réglage d'origine ?", "acceptedAnswer": {"@type": "Answer", "text": "Set-ExecutionPolicy -ExecutionPolicy Undefined -Scope CurrentUser : la portée redevient vide et c'est le réglage de tout le PC qui s'applique (Restricted par défaut)."}}, {"@type": "Question", "name": "Et sous Linux ou macOS ?", "acceptedAnswer": {"@type": "Answer", "text": "PowerShell 7 n'y applique pas de stratégie d'exécution (elle reste « Unrestricted »), l'erreur n'y apparaît donc pas."}}, {"@type": "Question", "name": "Puis-je réutiliser le script ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>PowerShell : « l&#x27;exécution de scripts est désactivée sur ce système » — la solution sûre (npm, tsc, Activate.ps1)</h1>
+<div class="liens"><a class="second" href="https://youtu.be/BGHe1rjMVHg" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/powershell/execution-scripts-desactivee" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Tu tapes <code>npm install</code>, <code>tsc</code>, ou tu actives un environnement Python, et PowerShell répond en rouge : <em>« Impossible de charger le fichier …ps1, car l'exécution de scripts est désactivée sur ce système »</em>. Ce n'est pas un bug : c'est la <strong>stratégie d'exécution</strong>, réglée par défaut sur <code>Restricted</code> sur Windows 10 et 11. Voici les 3 corrections, de la plus prudente à la plus large, et un petit script qui te les montre en action <strong>sans rien changer sur ton PC</strong>.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 10 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p><p><strong>Matériel :</strong></p><ul><li>Windows 10 ou 11 (PowerShell 5.1 déjà installé)</li><li>aucun logiciel à installer</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le script de test (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/powershell/execution-scripts-desactivee" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/BGHe1rjMVHg" title="PowerShell : « l&#x27;exécution de scripts est désactivée sur ce système » — la solution sûre (npm, tsc, Activate.ps1)" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+<h2>La réponse courte</h2>
+<p>Pour <strong>ton compte seulement</strong>, sans droits administrateur, ouvre PowerShell et tape :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</pre>
+<p>Réponds <code>O</code> (Oui) si PowerShell te demande de confirmer, puis ferme et rouvre la fenêtre.
+<code>RemoteSigned</code> laisse passer les scripts écrits ou installés sur ton PC (npm, tsc, Activate.ps1…) et
+continue de bloquer ceux qui viennent d'Internet sans signature. C'est d'ailleurs le réglage par défaut de Windows Server.</p>
+
+<h2>1. Voir d'où vient le blocage</h2>
+<p>La stratégie peut être définie à 5 endroits (« portées »). La première définie, de haut en bas, l'emporte :</p>
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;font-family:Arial,sans-serif;font-size:14px" role="img" aria-label="Ordre de priorité des portées de stratégie d'exécution">
+<text x="320" y="22" text-anchor="middle" font-weight="bold" font-size="16">Qui gagne ? La première portée définie (de haut en bas)</text>
+<g>
+<rect x="20" y="38" width="600" height="30" rx="6" fill="#c62828"/><text x="32" y="58" fill="#fff">1. MachinePolicy — stratégie de groupe (PC d'entreprise)</text>
+<rect x="20" y="74" width="600" height="30" rx="6" fill="#e65100"/><text x="32" y="94" fill="#fff">2. UserPolicy — stratégie de groupe pour l'utilisateur</text>
+<rect x="20" y="110" width="600" height="30" rx="6" fill="#1565c0"/><text x="32" y="130" fill="#fff">3. Process — cette fenêtre seulement (-ExecutionPolicy Bypass)</text>
+<rect x="20" y="146" width="600" height="30" rx="6" fill="#2e7d32"/><text x="32" y="166" fill="#fff">4. CurrentUser — votre compte (RemoteSigned conseillé, sans admin)</text>
+<rect x="20" y="182" width="600" height="30" rx="6" fill="#546e7a"/><text x="32" y="202" fill="#fff">5. LocalMachine — tout le PC (admin) ; rien de défini = Restricted</text>
+</g></svg>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">Get-ExecutionPolicy -List</pre>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> Si <strong>MachinePolicy</strong> ou <strong>UserPolicy</strong> n'est pas « Undefined », c'est une stratégie de groupe posée par ton entreprise ou ton école : elle gagne toujours. Demande au service informatique, ne cherche pas à la contourner.</div>
+
+<h2>2. Tester les stratégies sans rien casser</h2>
+<p>Le script de l'exemple crée un petit <code>bonjour.ps1</code> et le lance dans un PowerShell <em>enfant</em> avec
+une stratégie différente à chaque fois. L'option <code>-ExecutionPolicy</code> ne vaut que pour ce lancement (portée
+<code>Process</code>) : la stratégie de ton PC ne bouge pas.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45"># Lance le script de test dans un PowerShell enfant avec une stratégie donnée (portée Process seulement)
+function Essayer([string]$strategie) {
+    $cmd = &quot;try { &amp; &#x27;$test&#x27; } catch { &#x27;BLOQUÉ : &#x27; + `$_.FullyQualifiedErrorId + &#x27; (&#x27; + `$_.Exception.GetType().Name + &#x27;)&#x27; }&quot;
+    $r = powershell.exe -NoProfile -ExecutionPolicy $strategie -Command $cmd
+    Write-Output &quot;  -ExecutionPolicy $($strategie.PadRight(12)) -&gt; $r&quot;
+}</pre>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Télécharger et décompresser le ZIP</h3><p>puis ouvrir le dossier <code>powershell\execution-scripts-desactivee</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Double-cliquer sur lancer.bat</h3><p>il lance <code>verifier.ps1</code> avec <code>-ExecutionPolicy Bypass</code>, uniquement pour cette fenêtre.</p>
+
+<h2>3. Le cas du script téléchargé (même en RemoteSigned)</h2>
+<p>Windows colle une marque cachée (le flux <code>Zone.Identifier</code>) sur tout fichier venu d'Internet : navigateur,
+pièce jointe, fichiers extraits d'un ZIP. En <code>RemoteSigned</code>, ce script est encore refusé. Si tu fais
+confiance à son auteur, <code>Unblock-File</code> retire la marque :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45"># Windows ajoute un flux caché Zone.Identifier aux fichiers venus d&#x27;Internet (navigateur, pièce jointe, ZIP).
+# On l&#x27;imite ici avec ZoneId=3 (zone Internet).
+Set-Content -LiteralPath $test -Stream &#x27;Zone.Identifier&#x27; -Value &quot;[ZoneTransfer]`r`nZoneId=3&quot;
+Write-Output &quot;  Marque lue : $((Get-Content -LiteralPath $test -Stream &#x27;Zone.Identifier&#x27;) -join &#x27; &#x27;)&quot;
+Essayer &#x27;RemoteSigned&#x27;
+Write-Output &#x27;&#x27;</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">Unblock-File -LiteralPath $test
+$reste = @(Get-Item -LiteralPath $test -Stream * | Where-Object Stream -eq &#x27;Zone.Identifier&#x27;).Count
+Write-Output &quot;  Flux Zone.Identifier restants : $reste&quot;
+Essayer &#x27;RemoteSigned&#x27;
+Write-Output &#x27;&#x27;</pre>
+<p>Pour tout un dossier : <code>Get-ChildItem -Recurse *.ps1 | Unblock-File</code>.</p>
+
+<h2>4. Le résultat du test</h2>
+<p>(La partie 1 affiche les réglages de <em>ton</em> PC ; le reste est identique partout.)</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 1. Les 5 portées, de la plus forte à la plus faible (valeurs de VOTRE PC)
+  MachinePolicy  Undefined
+  UserPolicy     Undefined
+  Process        Bypass
+  CurrentUser    Undefined
+  LocalMachine   Restricted
+  Stratégie effective ici : Bypass   (lancer.bat a mis Bypass pour cette fenêtre)
+
+--- 2. Restricted (défaut de Windows 10/11 grand public) : AUCUN script .ps1
+  -ExecutionPolicy Restricted   -&gt; BLOQUÉ : UnauthorizedAccess (PSSecurityException)
+  -&gt; c&#x27;est l&#x27;erreur « l&#x27;exécution de scripts est désactivée sur ce système »
+
+--- 3. RemoteSigned : vos scripts locaux passent
+  -ExecutionPolicy RemoteSigned -&gt; Bonjour : le script a bien été exécuté.
+
+--- 4. Un script « téléchargé » (marque Internet) reste bloqué en RemoteSigned
+  Marque lue : [ZoneTransfer] ZoneId=3
+  -ExecutionPolicy RemoteSigned -&gt; BLOQUÉ : UnauthorizedAccess (PSSecurityException)
+
+--- 5. Unblock-File retire la marque (seulement si vous faites confiance au script !)
+  Flux Zone.Identifier restants : 0
+  -ExecutionPolicy RemoteSigned -&gt; Bonjour : le script a bien été exécuté.
+
+--- 6. Bypass : tout passe, pour CE lancement seulement
+  -ExecutionPolicy Bypass       -&gt; Bonjour : le script a bien été exécuté.
+
+--- 7. La correction durable, à taper VOUS-MÊME (ce script ne la fait pas)
+  Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+  -&gt; pour votre compte seulement, sans droits administrateur ; à éviter : Unrestricted / Bypass en LocalMachine</pre>
+
+<h2>Ce qu'il ne faut pas faire</h2>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Set-ExecutionPolicy Unrestricted (ou Bypass) pour tout le PC</strong> : n'importe quel script téléchargé pourrait se lancer. <code>RemoteSigned</code> en <code>CurrentUser</code> suffit presque toujours.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Copier une commande d'un forum sans la lire</strong> : un script débloqué peut tout faire avec tes droits. N'utilise <code>Unblock-File</code> que sur un fichier venant d'une source sûre.</div>
+<div style="background:#eef4fb;border-left:4px solid #1565c0;padding:10px 14px;margin:14px 0;color:#222"><strong>ℹ️ Bon à savoir :</strong> La stratégie d'exécution <strong>n'est pas un antivirus</strong> : Microsoft précise qu'elle sert à éviter de lancer un script par erreur, pas à bloquer un utilisateur décidé. Garde Microsoft Defender actif.</div>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://learn.microsoft.com/fr-fr/powershell/module/microsoft.powershell.core/about/about_execution_policies" target="_blank" rel="noopener">À propos des stratégies d'exécution (Microsoft Learn)</a> ·
+<a href="https://learn.microsoft.com/fr-fr/powershell/module/microsoft.powershell.security/set-executionpolicy" target="_blank" rel="noopener">Set-ExecutionPolicy</a> ·
+<a href="https://learn.microsoft.com/fr-fr/powershell/module/microsoft.powershell.utility/unblock-file" target="_blank" rel="noopener">Unblock-File</a></p>
+
+<h2>Questions fréquentes</h2><h3>Faut-il être administrateur ?</h3><p>Non, pas avec <code>-Scope CurrentUser</code>. Il faut l'être seulement pour <code>LocalMachine</code> (tout le PC).</p><h3>Pourquoi npm ou tsc déclenchent-ils l&#x27;erreur ?</h3><p>Dans PowerShell, <code>npm</code> et <code>tsc</code> passent par des fichiers <code>npm.ps1</code> / <code>tsc.ps1</code>. Autre solution : taper <code>npm.cmd</code>, ou utiliser l'invite de commandes (cmd).</p><h3>Comment revenir au réglage d&#x27;origine ?</h3><p><code>Set-ExecutionPolicy -ExecutionPolicy Undefined -Scope CurrentUser</code> : la portée redevient vide et c'est le réglage de tout le PC qui s'applique (<code>Restricted</code> par défaut).</p><h3>Et sous Linux ou macOS ?</h3><p>PowerShell 7 n'y applique pas de stratégie d'exécution (elle reste « Unrestricted »), l'erreur n'y apparaît donc pas.</p><h3>Puis-je réutiliser le script ?</h3><p>Oui : il est sous licence MIT.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 12/12/2026 avec Windows PowerShell 5.1 sous Windows 11. Aucune stratégie du PC
+n'a été modifiée pendant le test.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/powershell-lexecution-de-scripts-est.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="powershell-renommer-des-fichiers-en-masse-rename-item-avec-apercu.html">PowerShell : renommer des fichiers en masse (Rename-Item), avec aperçu et annulation — code à télécharger</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li><li><a href="sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</a></li><li><a href="python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>

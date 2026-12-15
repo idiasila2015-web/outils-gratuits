@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</title>
+<meta name="description" content="Corriger l&#x27;erreur SQL Server 242 (conversion varchar en datetime hors limites) et l&#x27;erreur 241 : la cause (langue de la connexion, SET DATEFORMAT), le format AAAAMMJJ, CONVERT style 103, TRY_CONVERT pour trouver les lignes fautives. Script complet testé, gratuit.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">
+<meta property="og:type" content="article"><meta property="og:title" content="SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)">
+<meta property="og:description" content="Corriger l&#x27;erreur SQL Server 242 (conversion varchar en datetime hors limites) et l&#x27;erreur 241 : la cause (langue de la connexion, SET DATEFORMAT), le format AAAAMMJJ, CONVERT style 103, TRY_CONVERT pour trouver les lignes fautives. Script complet testé, gratuit."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "SQL Server : « La conversion d'un type de données varchar en type de données datetime a créé une valeur hors l", "description": "Corriger l'erreur SQL Server 242 (conversion varchar en datetime hors limites) et l'erreur 241 : la cause (langue de la connexion, SET DATEFORMAT), le format AAAAMMJJ, CONVERT style 103, TRY_CONVERT pour trouver les lignes fautives. Script complet testé, gratuit.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Pourquoi ça marche dans SSMS et pas dans mon application ?", "acceptedAnswer": {"@type": "Answer", "text": "Parce que la langue de connexion n'est pas la même : ton compte Windows dans SSMS est peut-être en français, le compte de l'application en anglais (us_english). Vérifie avec SELECT @@LANGUAGE; dans les deux."}}, {"@type": "Question", "name": "SET DATEFORMAT dmy suffit-il ?", "acceptedAnswer": {"@type": "Answer", "text": "Il corrige la session en cours seulement. Mieux vaut écrire des dates en AAAAMMJJ ou utiliser CONVERT avec un style : le code reste juste quelle que soit la connexion."}}, {"@type": "Question", "name": "Quelle différence entre l'erreur 242 et l'erreur 241 ?", "acceptedAnswer": {"@type": "Answer", "text": "242 : la chaîne ressemble à une date mais donne une valeur impossible (mois 25, 31 février). 241 : la chaîne n'est pas lisible comme une date (« demain », lettres, mauvais séparateurs)."}}, {"@type": "Question", "name": "TRY_CONVERT n'existe pas chez moi ?", "acceptedAnswer": {"@type": "Answer", "text": "Il faut SQL Server 2012 ou plus récent, et une base en niveau de compatibilité 110 ou plus. Sur une version plus ancienne, ISDATE() permet un premier tri."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</h1>
+<div class="liens"><a class="second" href="https://youtu.be/g_ZR1ju7S6Q" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/sql/sqlserver-conversion-date" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Ta requête marchait hier, et aujourd'hui SQL Server répond : <strong>« La conversion d'un type de données varchar en type de données datetime a créé une valeur hors limites »</strong> (erreur 242), ou <strong>« Échec de la conversion de la date et/ou de l'heure à partir d'une chaîne de caractères »</strong> (erreur 241) ? Dans presque tous les cas, la date est écrite en <em>texte</em> et SQL Server ne la lit pas dans l'ordre que tu crois. Voici la cause, démontrée sur des données <strong>fictives</strong>, et trois corrections testées.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 15 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant à intermédiaire</p><p><strong>Matériel :</strong></p><ul><li>SQL Server 2012 ou plus récent (Express gratuit compris)</li><li>SSMS, Azure Data Studio ou sqlcmd</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/sql/sqlserver-conversion-date" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/g_ZR1ju7S6Q" title="SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+<div style="background:#eef4fb;border-left:4px solid #1565c0;padding:10px 14px;margin:14px 0;color:#222"><strong>ℹ️ Bon à savoir :</strong> <strong>En anglais</strong>, les mêmes erreurs s'appellent « The conversion of a varchar data type to a datetime data type resulted in an out-of-range value » (242) et « Conversion failed when converting date and/or time from character string » (241). La solution est la même.</div>
+
+<h2>1. Lancer l'exemple</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Télécharger et décompresser le ZIP</h3><p>puis ouvrir le dossier <code>sql\sqlserver-conversion-date</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Double-cliquer sur lancer.bat</h3><p>il lance <code>dates.sql</code> avec <code>sqlcmd</code> dans <code>tempdb</code> (la base temporaire de SQL Server) : rien n'est modifié dans tes bases. Avec SQL Server Express, remplace <code>localhost</code> par <code>localhost\SQLEXPRESS</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Ou dans SSMS</h3><p>ouvre <code>dates.sql</code>, choisis une base de test, puis F5.</p>
+
+<h2>2. La cause : la langue de la connexion décide de l'ordre jour/mois</h2>
+<p>Quand tu écris <code>'25/12/2026'</code>, SQL Server doit deviner : jour/mois ou mois/jour ? Il suit le réglage
+<code>SET DATEFORMAT</code>, fixé par la <strong>langue de la connexion</strong> (<code>SET LANGUAGE</code>) :
+<code>mdy</code> (mois/jour/année) en <code>us_english</code>, <code>dmy</code> en français. Une connexion en anglais
+cherche donc le « mois 25 » : erreur 242.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">SET LANGUAGE us_english;    -- langue par défaut d&#x27;une installation en anglais
+PRINT N&#x27;--- 1. Langue de la connexion : &#x27; + @@LANGUAGE + N&#x27; (ordre mdy)&#x27;;
+BEGIN TRY
+    SET @d = CAST(&#x27;25/12/2026&#x27; AS datetime);
+END TRY
+BEGIN CATCH
+    PRINT CONCAT(N&#x27;Erreur &#x27;, ERROR_NUMBER(), N&#x27; : &#x27;, ERROR_MESSAGE());
+END CATCH;
+PRINT CONCAT(N&#x27;&#x27;&#x27;05/12/2026&#x27;&#x27; devient : &#x27;, CONVERT(char(10), CAST(&#x27;05/12/2026&#x27; AS datetime), 23),
+             N&#x27;  &lt;- 12 mai, sans aucune erreur !&#x27;);</pre>
+<p>Le plus dangereux n'est pas l'erreur : <code>'05/12/2026'</code> passe <strong>sans erreur</strong> et devient le
+<strong>12 mai</strong>. C'est pour ça qu'une requête « marche sur mon PC » et plante (ou se trompe) sur le serveur,
+dans un service Windows ou chez un collègue : la langue du compte de connexion n'est pas la même.</p>
+
+<h2>3. Même le format « AAAA-MM-JJ » n'est pas sûr avec datetime</h2>
+<p>Surprise : en français, <code>CAST('2026-12-25' AS datetime)</code> plante aussi, et <code>'2026-12-05'</code> devient
+le 12 mai. Avec le type <code>datetime</code>, les tirets ne suffisent pas : la chaîne est lue selon la langue.
+Et une chaîne qui n'est pas une date du tout (« demain ») donne l'erreur 241.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">SET LANGUAGE Français;      -- même requête, connexion en français
+PRINT N&#x27;--- 2. Langue de la connexion : &#x27; + @@LANGUAGE + N&#x27; (ordre dmy)&#x27;;
+BEGIN TRY
+    SET @d = CAST(&#x27;2026-12-25&#x27; AS datetime);   -- le format « ISO avec tirets » n&#x27;est PAS sûr avec datetime
+END TRY
+BEGIN CATCH
+    PRINT CONCAT(N&#x27;Erreur &#x27;, ERROR_NUMBER(), N&#x27; : &#x27;, ERROR_MESSAGE());
+END CATCH;
+PRINT CONCAT(N&#x27;&#x27;&#x27;2026-12-05&#x27;&#x27; en datetime devient : &#x27;, CONVERT(char(10), CAST(&#x27;2026-12-05&#x27; AS datetime), 23),
+             N&#x27;  &lt;- 12 mai aussi !&#x27;);
+BEGIN TRY
+    SET @d = CAST(&#x27;demain&#x27; AS datetime);
+END TRY
+BEGIN CATCH
+    PRINT CONCAT(N&#x27;Erreur &#x27;, ERROR_NUMBER(), N&#x27; : &#x27;, ERROR_MESSAGE());
+END CATCH;</pre>
+
+<h2>4. Correction 1 : écrire les dates au format AAAAMMJJ</h2>
+<p>D'après la documentation de Microsoft, deux formats sont lus <strong>pareil quels que soient la langue et
+<code>SET DATEFORMAT</code></strong> : <code>'AAAAMMJJ'</code> (sans tirets, par exemple <code>'20261205'</code>) et
+<code>'AAAA-MM-JJThh:mm:ss'</code> (avec le <code>T</code>). Avec les types modernes <code>date</code> et
+<code>datetime2</code>, <code>'AAAA-MM-JJ'</code> est aussi sûr.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 3. CORRECTION 1 : écrire les dates en dur au format AAAAMMJJ (sans tirets) ou AAAA-MM-JJThh:mm:ss.
+--    Ces deux formats sont lus pareil quelles que soient la langue et SET DATEFORMAT.
+PRINT N&#x27;--- 3. Formats sûrs, en français puis en anglais&#x27;;
+SET LANGUAGE Français;
+PRINT CONCAT(N&#x27;fr : &#x27;&#x27;20261205&#x27;&#x27; -&gt; &#x27;, CONVERT(char(10), CAST(&#x27;20261205&#x27; AS datetime), 23),
+             N&#x27; | &#x27;&#x27;2026-12-05T00:00:00&#x27;&#x27; -&gt; &#x27;, CONVERT(char(10), CAST(&#x27;2026-12-05T00:00:00&#x27; AS datetime), 23));
+SET LANGUAGE us_english;
+PRINT CONCAT(N&#x27;en : &#x27;&#x27;20261205&#x27;&#x27; -&gt; &#x27;, CONVERT(char(10), CAST(&#x27;20261205&#x27; AS datetime), 23),
+             N&#x27; | &#x27;&#x27;2026-12-05T00:00:00&#x27;&#x27; -&gt; &#x27;, CONVERT(char(10), CAST(&#x27;2026-12-05T00:00:00&#x27; AS datetime), 23));
+--    Avec les types date et datetime2, &#x27;AAAA-MM-JJ&#x27; (avec tirets) est toujours lu année-mois-jour.
+SET LANGUAGE Français;
+PRINT CONCAT(N&#x27;fr : &#x27;&#x27;2026-12-05&#x27;&#x27; en date -&gt; &#x27;, CONVERT(char(10), CAST(&#x27;2026-12-05&#x27; AS date), 23),
+             N&#x27; | en datetime2 -&gt; &#x27;, CONVERT(char(10), CAST(&#x27;2026-12-05&#x27; AS datetime2), 23));</pre>
+
+<h2>5. Correction 2 : dire le format avec CONVERT et le style 103</h2>
+<p>Si tes dates arrivent en texte jj/mm/aaaa (import CSV, Excel, formulaire), ne laisse pas SQL Server deviner :
+<code>CONVERT(date, texte, 103)</code> lit toujours jour/mois/année, même sur une connexion en anglais.
+Styles utiles : <strong>103</strong> = jj/mm/aaaa, <strong>101</strong> = mm/jj/aaaa, <strong>104</strong> = jj.mm.aaaa,
+<strong>112</strong> = aaaammjj.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 4. CORRECTION 2 : pour du texte jj/mm/aaaa, dire le format avec CONVERT et le style 103.
+--    Le style 103 = jj/mm/aaaa (101 = mm/jj/aaaa, 104 = jj.mm.aaaa, 112 = aaaammjj).
+SET LANGUAGE us_english;    -- exprès : même en anglais, le style 103 lit jour/mois
+PRINT N&#x27;--- 4. CONVERT(date, ..., 103), connexion en &#x27; + @@LANGUAGE;
+PRINT CONCAT(N&#x27;&#x27;&#x27;25/12/2026&#x27;&#x27; -&gt; &#x27;, CONVERT(char(10), CONVERT(date, &#x27;25/12/2026&#x27;, 103), 23),
+             N&#x27; | &#x27;&#x27;05/12/2026&#x27;&#x27; -&gt; &#x27;, CONVERT(char(10), CONVERT(date, &#x27;05/12/2026&#x27;, 103), 23));</pre>
+
+<h2>6. Correction 3 : trouver les lignes fautives avec TRY_CONVERT</h2>
+<p>Sur une vraie table, l'erreur ne dit pas <em>quelle</em> ligne coince. <code>TRY_CONVERT</code> renvoie
+<code>NULL</code> au lieu de planter : il suffit de lister les lignes où il renvoie <code>NULL</code>. Attention au
+piège : une <strong>case vide</strong> ne renvoie pas <code>NULL</code> mais le <strong>1er janvier 1900</strong> ;
+on la transforme d'abord en <code>NULL</code> avec <code>NULLIF</code>.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 5. CORRECTION 3 : avant de convertir une colonne entière, repérer les lignes qui coincent.
+--    TRY_CONVERT renvoie NULL au lieu de planter.
+--    Attention : une chaîne VIDE ne renvoie pas NULL mais le 1er janvier 1900 !
+PRINT N&#x27;--- 5. Lignes impossibles à convertir (TRY_CONVERT renvoie NULL)&#x27;;
+PRINT CONCAT(N&#x27;Piège : TRY_CONVERT(date, &#x27;&#x27;&#x27;&#x27;, 103) -&gt; &#x27;, CONVERT(char(10), TRY_CONVERT(date, &#x27;&#x27;, 103), 23),
+             N&#x27;  &lt;- une case vide devient le 1er janvier 1900&#x27;);
+SELECT Id, Client, DateTexte
+FROM dbo.Import_demo
+WHERE TRY_CONVERT(date, NULLIF(LTRIM(RTRIM(DateTexte)), &#x27;&#x27;), 103) IS NULL   -- NULLIF : vide -&gt; NULL
+ORDER BY Id;</pre>
+
+<h2>7. Ranger les dates dans une vraie colonne date</h2>
+<p>La vraie guérison : ne plus garder de dates en <code>varchar</code>. On ajoute une colonne <code>date</code>, on la
+remplit avec <code>TRY_CONVERT</code>, et on marque les lignes à corriger à la main.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">ALTER TABLE dbo.Import_demo ADD DateCommande date NULL;
+GO
+UPDATE dbo.Import_demo
+SET DateCommande = TRY_CONVERT(date, NULLIF(LTRIM(RTRIM(DateTexte)), &#x27;&#x27;), 103);
+PRINT N&#x27;--- 6. Colonne DateCommande (type date) remplie&#x27;;
+SELECT Id, Client, DateTexte, DateCommande,
+       CASE WHEN DateCommande IS NULL THEN N&#x27;à corriger&#x27; ELSE N&#x27;ok&#x27; END AS Etat
+FROM dbo.Import_demo
+ORDER BY Id;</pre>
+
+<h2>8. Le résultat</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 0. Données importées : 5 lignes, dates en texte jj/mm/aaaa
+Changed language setting to us_english.
+--- 1. Langue de la connexion : us_english (ordre mdy)
+Erreur 242 : The conversion of a varchar data type to a datetime data type resulted in an out-of-range value.
+&#x27;05/12/2026&#x27; devient : 2026-05-12  &lt;- 12 mai, sans aucune erreur !
+Le paramètre de langue est passé à Français.
+--- 2. Langue de la connexion : Français (ordre dmy)
+Erreur 242 : La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites.
+&#x27;2026-12-05&#x27; en datetime devient : 2026-05-12  &lt;- 12 mai aussi !
+Erreur 241 : Échec de la conversion de la date et/ou de l&#x27;heure à partir d&#x27;une chaîne de caractères.
+--- 3. Formats sûrs, en français puis en anglais
+Le paramètre de langue est passé à Français.
+fr : &#x27;20261205&#x27; -&gt; 2026-12-05 | &#x27;2026-12-05T00:00:00&#x27; -&gt; 2026-12-05
+Changed language setting to us_english.
+en : &#x27;20261205&#x27; -&gt; 2026-12-05 | &#x27;2026-12-05T00:00:00&#x27; -&gt; 2026-12-05
+Le paramètre de langue est passé à Français.
+fr : &#x27;2026-12-05&#x27; en date -&gt; 2026-12-05 | en datetime2 -&gt; 2026-12-05
+Changed language setting to us_english.
+--- 4. CONVERT(date, ..., 103), connexion en us_english
+&#x27;25/12/2026&#x27; -&gt; 2026-12-25 | &#x27;05/12/2026&#x27; -&gt; 2026-12-05
+--- 5. Lignes impossibles à convertir (TRY_CONVERT renvoie NULL)
+Piège : TRY_CONVERT(date, &#x27;&#x27;, 103) -&gt; 1900-01-01  &lt;- une case vide devient le 1er janvier 1900
+Id Client DateTexte
+-- ------ ---------
+3 Café Yasmine 31/02/2026
+4 Dépôt Karim demain
+5 Épicerie Lina 
+--- 6. Colonne DateCommande (type date) remplie
+Id Client DateTexte DateCommande Etat
+-- ------ --------- ------------ ----
+1 Atelier Nour 05/12/2026 2026-12-05 ok
+2 Boulangerie Sam 25/12/2026 2026-12-25 ok
+3 Café Yasmine 31/02/2026 NULL à corriger
+4 Dépôt Karim demain NULL à corriger
+5 Épicerie Lina  NULL à corriger
+Changed language setting to us_english.
+--- Fin : table de démonstration supprimée.</pre>
+
+<h2>Les 4 pièges les plus fréquents</h2>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Changer la langue du serveur ou du compte</strong> pour « réparer » : la requête replantera sur la prochaine connexion réglée autrement. Écris des dates qui ne dépendent pas de la langue.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Concaténer une date dans une requête</strong> depuis C#, Java, Python ou PHP (<code>"... WHERE d = '" + date + "'"</code>) : passe-la en <strong>paramètre typé</strong> (SqlParameter, PreparedStatement…). C'est aussi la protection contre l'injection SQL.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Case vide = 1er janvier 1900</strong> : <code>CAST('' AS datetime)</code> et <code>TRY_CONVERT(date, '', 103)</code> ne renvoient pas NULL. Utilise <code>NULLIF(colonne, '')</code>.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>datetime ne va que de 1753 à 9999</strong> : une date de naissance saisie « 0201 » au lieu de « 2001 » sort aussi des limites. Le type <code>date</code> / <code>datetime2</code> accepte de l'an 1 à 9999.</div>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://learn.microsoft.com/fr-fr/sql/t-sql/functions/cast-and-convert-transact-sql" target="_blank" rel="noopener">CAST et CONVERT, styles de date (Microsoft Learn)</a> ·
+<a href="https://learn.microsoft.com/fr-fr/sql/t-sql/data-types/datetime-transact-sql" target="_blank" rel="noopener">datetime : formats de chaînes acceptés (Microsoft Learn)</a> ·
+<a href="https://learn.microsoft.com/fr-fr/sql/t-sql/statements/set-dateformat-transact-sql" target="_blank" rel="noopener">SET DATEFORMAT (Microsoft Learn)</a> ·
+<a href="https://learn.microsoft.com/fr-fr/sql/t-sql/functions/try-convert-transact-sql" target="_blank" rel="noopener">TRY_CONVERT (Microsoft Learn)</a></p>
+
+<h2>Questions fréquentes</h2><h3>Pourquoi ça marche dans SSMS et pas dans mon application ?</h3><p>Parce que la langue de connexion n'est pas la même : ton compte Windows dans SSMS est peut-être en français, le compte de l'application en anglais (us_english). Vérifie avec <code>SELECT @@LANGUAGE;</code> dans les deux.</p><h3>SET DATEFORMAT dmy suffit-il ?</h3><p>Il corrige la session en cours seulement. Mieux vaut écrire des dates en AAAAMMJJ ou utiliser CONVERT avec un style : le code reste juste quelle que soit la connexion.</p><h3>Quelle différence entre l&#x27;erreur 242 et l&#x27;erreur 241 ?</h3><p>242 : la chaîne ressemble à une date mais donne une valeur impossible (mois 25, 31 février). 241 : la chaîne n'est pas lisible comme une date (« demain », lettres, mauvais séparateurs).</p><h3>TRY_CONVERT n&#x27;existe pas chez moi ?</h3><p>Il faut SQL Server 2012 ou plus récent, et une base en niveau de compatibilité 110 ou plus. Sur une version plus ancienne, ISDATE() permet un premier tri.</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 14/12/2026 avec SQL Server 2022. Données fictives.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/sql-server-la-conversion-dun-type-de.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</a></li><li><a href="python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</a></li><li><a href="python-corriger-unicodedecodeerror-utf-8-codec-can-t-decode-byte.html">Python : corriger UnicodeDecodeError (&#x27;utf-8&#x27; codec can&#x27;t decode byte) en lisant un CSV — code à télécharger</a></li><li><a href="powershell-l-execution-de-scripts-est-desactivee-sur-ce-systeme.html">PowerShell : « l&#x27;exécution de scripts est désactivée sur ce système » — la solution sûre (npm, tsc, Activate.ps1)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>

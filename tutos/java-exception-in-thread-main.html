@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java : « Exception in thread main » — lire la trace et corriger l&#x27;erreur (code à télécharger)</title>
+<meta name="description" content="Exception in thread &quot;main&quot; en Java : comment lire la trace (quoi, où, pourquoi) et corriger NullPointerException, ArrayIndexOutOfBoundsException (args[0]), NumberFormatException, / by zero, Caused by et « impossible de charger la classe principale ». Code testé, gratuit.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/java-exception-in-thread-main.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Java : « Exception in thread main » — lire la trace et corriger l&#x27;erreur (code à télécharger)">
+<meta property="og:description" content="Exception in thread &quot;main&quot; en Java : comment lire la trace (quoi, où, pourquoi) et corriger NullPointerException, ArrayIndexOutOfBoundsException (args[0]), NumberFormatException, / by zero, Caused by et « impossible de charger la classe principale ». Code testé, gratuit."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/java-exception-in-thread-main.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Java : « Exception in thread main » — lire la trace et corriger l'erreur (code à télécharger)", "description": "Exception in thread \"main\" en Java : comment lire la trace (quoi, où, pourquoi) et corriger NullPointerException, ArrayIndexOutOfBoundsException (args[0]), NumberFormatException, / by zero, Caused by et « impossible de charger la classe principale ». Code testé, gratuit.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Que signifie « Exception in thread main » en Java ?", "acceptedAnswer": {"@type": "Answer", "text": "Une exception n'a été rattrapée par aucun try/catch dans le fil principal du programme (main) : Java arrête le programme et affiche la trace de l'erreur."}}, {"@type": "Question", "name": "Comment trouver la ligne qui plante ?", "acceptedAnswer": {"@type": "Answer", "text": "Dans la trace, la première ligne « at » qui cite ta classe : le nombre après les deux-points est le numéro de ligne dans ton fichier .java."}}, {"@type": "Question", "name": "Pourquoi le message dit « <local1> » au lieu du nom de la variable ?", "acceptedAnswer": {"@type": "Answer", "text": "Le code a été compilé sans informations de débogage. Compile avec javac -g (les IDE le font par défaut) pour voir le vrai nom."}}, {"@type": "Question", "name": "Que faire de « Caused by » ?", "acceptedAnswer": {"@type": "Answer", "text": "Lire le dernier « Caused by » : c'est l'erreur d'origine. Les exceptions au-dessus l'enveloppent seulement."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>Java : « Exception in thread main » — lire la trace et corriger l&#x27;erreur (code à télécharger)</h1>
+<div class="liens"><a class="second" href="https://youtu.be/GJTalEQlBMs" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/java/exception-in-thread-main" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Ton programme Java s'arrête net et la console affiche en rouge <code>Exception in thread "main"</code>, suivi de lignes qui commencent par <code>at</code>. Pas de panique : ce bloc, la <strong>trace</strong> (ou pile d'appels), dit exactement <strong>quelle erreur</strong>, <strong>à quelle ligne</strong> et <strong>pourquoi</strong>. Voici comment la lire en trois questions, puis les cinq exceptions qu'on rencontre le plus souvent en débutant, chacune avec sa correction.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 15 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p><p><strong>Matériel :</strong></p><ul><li>un JDK, version 11 ou plus récente (Java 17 ou 21 conseillé)</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/java/exception-in-thread-main" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/GJTalEQlBMs" title="Java : « Exception in thread main » — lire la trace et corriger l&#x27;erreur (code à télécharger)" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+
+<h2>Ce que veut dire « Exception in thread "main" »</h2>
+<p>Un programme Java démarre dans un fil d'exécution (<em>thread</em>) nommé <code>main</code>. Si une erreur (une
+<strong>exception</strong>) n'est rattrapée par aucun <code>try/catch</code>, Java arrête ce fil et affiche la trace.
+Voici un vrai plantage, obtenu avec <code>lancer.bat plante</code> :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">Le programme va planter sans try/catch :
+Exception in thread &quot;main&quot; java.lang.NullPointerException: Cannot invoke &quot;String.length()&quot; because &quot;code&quot; is null
+	at TraceErreurs.main(TraceErreurs.java:21)</pre>
+
+<h2>1. Lire une trace en 3 questions</h2>
+<div style="text-align:center;margin:18px 0"><svg viewBox="0 0 720 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lire une trace Java en 3 questions" style="max-width:100%;height:auto;font-family:Consolas,monospace">
+<rect x="0" y="0" width="720" height="230" rx="10" fill="#0b1d42"/>
+<text x="16" y="36" fill="#ffb4b4" font-size="14">Exception in thread "main" java.lang.NullPointerException: ...</text>
+<text x="16" y="62" fill="#e8eefc" font-size="14">    because "article" is null</text>
+<text x="16" y="98" fill="#9fe3b0" font-size="14">    at TraceErreurs.cas1NullPointer(TraceErreurs.java:51)</text>
+<text x="16" y="124" fill="#e8eefc" font-size="14">    at TraceErreurs.main(TraceErreurs.java:23)</text>
+<rect x="10" y="18" width="560" height="52" rx="6" fill="none" stroke="#ff6b6b" stroke-width="2"/>
+<rect x="10" y="80" width="470" height="26" rx="6" fill="none" stroke="#4ade80" stroke-width="2"/>
+<text x="585" y="40" fill="#ff6b6b" font-size="15" font-family="Arial" font-weight="bold">1. QUOI ?</text>
+<text x="585" y="60" fill="#e8eefc" font-size="12" font-family="Arial">type + message</text>
+<text x="495" y="98" fill="#4ade80" font-size="15" font-family="Arial" font-weight="bold">2. OÙ ? fichier:ligne</text>
+<text x="495" y="116" fill="#e8eefc" font-size="12" font-family="Arial">1re ligne de TON code</text>
+<text x="16" y="168" fill="#facc15" font-size="14">Caused by: java.lang.NumberFormatException: ...</text>
+<rect x="10" y="150" width="430" height="26" rx="6" fill="none" stroke="#facc15" stroke-width="2"/>
+<text x="455" y="168" fill="#facc15" font-size="15" font-family="Arial" font-weight="bold">3. POURQUOI ? la dernière cause</text>
+<text x="16" y="212" fill="#94a3b8" font-size="12" font-family="Arial">Les lignes « at java.base/... » sont dans Java lui-même : on les saute.</text>
+</svg><div style="font-size:90%;color:#555;margin-top:4px"><em>La trace se lit de haut en bas : quoi, où, pourquoi.</em></div></div>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Quoi ?</h3><p>la 1re ligne donne le <strong>type</strong> d'exception et son message. Depuis Java 14–15, une <code>NullPointerException</code> nomme même la variable qui vaut <code>null</code> (si le code est compilé avec <code>javac -g</code>, sinon tu verras <code>"&lt;local1&gt;"</code>).</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Où ?</h3><p>descends jusqu'à la <strong>première ligne <code>at</code> qui parle de ta classe</strong> : <code>(TraceErreurs.java:51)</code> = fichier <code>TraceErreurs.java</code>, ligne 51. Les lignes <code>at java.base/…</code> sont à l'intérieur de Java : ce n'est presque jamais là qu'est le bug.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Pourquoi ?</h3><p>s'il y a un <code>Caused by:</code>, l'exception en enveloppe une autre. La vraie cause est le <strong>dernier</strong> <code>Caused by</code> ; cherche encore la première ligne de ton code en dessous.</p>
+
+<h2>2. Lancer l'exemple</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Télécharger et décompresser le ZIP</h3><p>puis ouvrir le dossier <code>java\exception-in-thread-main</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Double-cliquer sur lancer.bat</h3><p>il compile <code>TraceErreurs.java</code> puis l'exécute. Sous Linux ou macOS : <code>sh lancer.sh</code>. Chaque cas provoque une vraie exception, l'attrape, affiche sa trace puis la correction.</p>
+<div style="background:#e8f5e9;border-left:4px solid #2e7d32;padding:10px 14px;margin:14px 0;color:#222"><strong>💡 Astuce :</strong> Dans l'exemple, la méthode <code>montrer()</code> affiche la trace sur la sortie normale pour garder les lignes dans l'ordre ; le texte est le même que celui de Java.</div>
+
+<h2>3. NullPointerException : une variable vaut null</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void cas1NullPointer() {
+    System.out.println(&quot;--- 1. NullPointerException&quot;);
+    try {
+        String article = chercherArticle(&quot;gomme&quot;);   // n&#x27;existe pas -&gt; null
+        System.out.println(article.toUpperCase());
+    } catch (NullPointerException e) {
+        montrer(e);
+    }
+    // Correction : tester null AVANT d&#x27;utiliser la variable
+    String article = chercherArticle(&quot;gomme&quot;);
+    System.out.println(&quot;Correction : &quot; + (article == null ? &quot;article introuvable&quot; : article.toUpperCase()));
+}</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 1. NullPointerException
+Exception in thread &quot;main&quot; java.lang.NullPointerException: Cannot invoke &quot;String.toUpperCase()&quot; because &quot;article&quot; is null
+	at TraceErreurs.cas1NullPointer(TraceErreurs.java:51)
+	at TraceErreurs.main(TraceErreurs.java:23)
+Correction : article introuvable</pre>
+<p><strong>Correction :</strong> à la ligne indiquée, cherche la variable nommée dans le message et teste
+<code>null</code> <em>avant</em> de l'utiliser (ou fais en sorte qu'elle ne puisse pas être <code>null</code>).</p>
+
+<h2>4. ArrayIndexOutOfBoundsException sur args[0]</h2>
+<p>Message typique : <code>Index 0 out of bounds for length 0</code>. Le tableau est <strong>vide</strong>. Avec
+<code>args[0]</code>, cela veut dire que le programme a été lancé <strong>sans argument</strong> (bouton « Run »
+d'un éditeur, ou <code>java MaClasse</code> tout court).</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void cas2Args(String[] args) {
+    System.out.println(&quot;--- 2. ArrayIndexOutOfBoundsException (args[0])&quot;);
+    String[] vide = {};                              // comme args quand on lance « java TraceErreurs » sans argument
+    try {
+        System.out.println(&quot;Fichier : &quot; + vide[0]);
+    } catch (ArrayIndexOutOfBoundsException e) {
+        montrer(e);
+    }
+    // Correction : vérifier la longueur avant de lire
+    String fichier = vide.length &gt; 0 ? vide[0] : &quot;commandes.txt&quot;;
+    System.out.println(&quot;Correction : fichier utilisé = &quot; + fichier);
+}</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 2. ArrayIndexOutOfBoundsException (args[0])
+Exception in thread &quot;main&quot; java.lang.ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0
+	at TraceErreurs.cas2Args(TraceErreurs.java:69)
+	at TraceErreurs.main(TraceErreurs.java:24)
+Correction : fichier utilisé = commandes.txt</pre>
+
+<h2>5. NumberFormatException : le texte n'est pas un nombre</h2>
+<p>Ici la trace commence par trois lignes <code>java.base/…</code> : on les saute, la ligne utile est
+<code>TraceErreurs.cas3Nombre(TraceErreurs.java:83)</code>. Regarde aussi les guillemets du message :
+<code>"12 "</code> montre l'espace en trop.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void cas3Nombre() {
+    System.out.println(&quot;--- 3. NumberFormatException&quot;);
+    String saisie = &quot;12 &quot;;                           // espace en trop, typique d&#x27;une saisie au clavier
+    try {
+        int quantite = Integer.parseInt(saisie);
+        System.out.println(quantite);
+    } catch (NumberFormatException e) {
+        montrer(e);
+    }
+    // Correction : enlever les espaces, et prévoir le cas d&#x27;un texte invalide
+    for (String s : List.of(&quot;12 &quot;, &quot;3,5&quot;, &quot;abc&quot;)) {
+        try {
+            System.out.println(&quot;Correction : \&quot;&quot; + s + &quot;\&quot; -&gt; &quot; + Integer.parseInt(s.strip()));
+        } catch (NumberFormatException e) {
+            System.out.println(&quot;Correction : \&quot;&quot; + s + &quot;\&quot; refusé, demander une nouvelle saisie&quot;);
+        }
+    }
+}</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 3. NumberFormatException
+Exception in thread &quot;main&quot; java.lang.NumberFormatException: For input string: &quot;12 &quot;
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Integer.parseInt(Integer.java:662)
+	at java.base/java.lang.Integer.parseInt(Integer.java:778)
+	at TraceErreurs.cas3Nombre(TraceErreurs.java:83)
+	at TraceErreurs.main(TraceErreurs.java:25)
+Correction : &quot;12 &quot; -&gt; 12
+Correction : &quot;3,5&quot; refusé, demander une nouvelle saisie
+Correction : &quot;abc&quot; refusé, demander une nouvelle saisie</pre>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <code>Integer.parseInt</code> refuse aussi la virgule : <code>"3,5"</code> n'est pas un entier. Pour un nombre décimal, utilise <code>Double.parseDouble</code> avec un point, ou <code>NumberFormat</code> pour le format français.</div>
+
+<h2>6. ArithmeticException : / by zero</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void cas4DivisionParZero() {
+    System.out.println(&quot;--- 4. ArithmeticException&quot;);
+    int total = 27, nbClients = 0;
+    try {
+        System.out.println(total / nbClients);
+    } catch (ArithmeticException e) {
+        montrer(e);
+    }
+    System.out.println(&quot;Correction : &quot; + (nbClients == 0 ? &quot;aucun client, pas de moyenne&quot; : total / nbClients));
+}</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 4. ArithmeticException
+Exception in thread &quot;main&quot; java.lang.ArithmeticException: / by zero
+	at TraceErreurs.cas4DivisionParZero(TraceErreurs.java:103)
+	at TraceErreurs.main(TraceErreurs.java:26)
+Correction : aucun client, pas de moyenne</pre>
+<p>Seule la division <strong>entière</strong> plante. Avec des <code>double</code>, <code>27.0 / 0</code> donne
+<code>Infinity</code> sans erreur : vérifie quand même le diviseur.</p>
+
+<h2>7. « Caused by » : la vraie cause est la dernière</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void cas5CausedBy() {
+    System.out.println(&quot;--- 5. Caused by&quot;);
+    try {
+        chargerCommande(&quot;quatre&quot;);
+    } catch (IllegalStateException e) {
+        montrer(e);
+    }
+}
+
+static void chargerCommande(String quantite) {
+    try {
+        Integer.parseInt(quantite);
+    } catch (NumberFormatException e) {
+        throw new IllegalStateException(&quot;Commande illisible&quot;, e);   // on garde la cause
+    }
+}</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 5. Caused by
+Exception in thread &quot;main&quot; java.lang.IllegalStateException: Commande illisible
+	at TraceErreurs.chargerCommande(TraceErreurs.java:124)
+	at TraceErreurs.cas5CausedBy(TraceErreurs.java:114)
+	at TraceErreurs.main(TraceErreurs.java:27)
+Caused by: java.lang.NumberFormatException: For input string: &quot;quatre&quot;
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Integer.parseInt(Integer.java:662)
+	at java.base/java.lang.Integer.parseInt(Integer.java:778)
+	at TraceErreurs.chargerCommande(TraceErreurs.java:122)  &lt;- 1re ligne de NOTRE code : la vraie origine</pre>
+<p>L'exception du haut (<code>IllegalStateException</code>) n'est qu'un emballage. La cause réelle est en dessous :
+le texte <code>"quatre"</code> n'est pas un nombre, à la ligne 122.</p>
+
+<h2>8. Deux erreurs qui ne viennent pas de ton code</h2>
+<p><strong>« Impossible de trouver ou de charger la classe principale »</strong> (en anglais <em>Could not find or load main
+class</em>). Cause la plus fréquente : on a tapé <code>.class</code> après le nom, ou on n'est pas dans le bon dossier.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">&gt; java -cp classes TraceErreurs.class
+Erreur : impossible de trouver ou de charger la classe principale TraceErreurs.class
+Causé par : java.lang.ClassNotFoundException: TraceErreurs.class
+
+&gt; java -cp classes TraceErreurs        (sans .class : ça marche)</pre>
+<p><strong><code>java.lang.Error: Unresolved compilation problem</code></strong> (Eclipse) : le programme a été lancé alors
+qu'il ne compile pas. Corrige d'abord les erreurs soulignées en rouge dans l'éditeur (onglet « Problems »), puis relance.</p>
+
+<h2>Les pièges les plus fréquents</h2>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Tout entourer d'un <code>try/catch</code> vide</strong> : le programme ne plante plus, mais l'erreur est cachée et le résultat devient faux. Attrape seulement ce que tu sais traiter, et affiche au moins le message.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Lire seulement la première ligne <code>at</code></strong> : si elle commence par <code>java.base/</code>, continue jusqu'à la première ligne de <strong>ta</strong> classe.</div>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://openjdk.org/jeps/358" target="_blank" rel="noopener">JEP 358 : messages détaillés des NullPointerException (OpenJDK)</a> ·
+<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html" target="_blank" rel="noopener">Classe Throwable et lecture de la trace (Oracle)</a> ·
+<a href="https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html" target="_blank" rel="noopener">La commande java (Oracle)</a></p>
+
+<h2>Questions fréquentes</h2><h3>Que signifie « Exception in thread main » en Java ?</h3><p>Une exception n'a été rattrapée par aucun try/catch dans le fil principal du programme (main) : Java arrête le programme et affiche la trace de l'erreur.</p><h3>Comment trouver la ligne qui plante ?</h3><p>Dans la trace, la première ligne « at » qui cite ta classe : le nombre après les deux-points est le numéro de ligne dans ton fichier .java.</p><h3>Pourquoi le message dit « &lt;local1&gt; » au lieu du nom de la variable ?</h3><p>Le code a été compilé sans informations de débogage. Compile avec <code>javac -g</code> (les IDE le font par défaut) pour voir le vrai nom.</p><h3>Que faire de « Caused by » ?</h3><p>Lire le dernier « Caused by » : c'est l'erreur d'origine. Les exceptions au-dessus l'enveloppent seulement.</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple compilé et testé le 15/12/2026 avec Java 21. Données fictives.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+
+<h2>À lire aussi</h2><ul><li><a href="java-comparer-deux-chaines-ou-equals.html">Java : comparer deux chaînes (== ou equals ?) — le piège expliqué, code à télécharger</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li><li><a href="sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</a></li><li><a href="python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>

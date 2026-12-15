@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java : comparer deux chaînes (== ou equals ?) — le piège expliqué, code à télécharger</title>
+<meta name="description" content="Pourquoi == renvoie false sur deux chaînes identiques en Java, et comment comparer correctement : equals, equalsIgnoreCase, null, espaces, tri alphabétique avec Collator. Code complet testé, gratuit.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/java-comparer-deux-chaines-ou-equals.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Java : comparer deux chaînes (== ou equals ?) — le piège expliqué, code à télécharger">
+<meta property="og:description" content="Pourquoi == renvoie false sur deux chaînes identiques en Java, et comment comparer correctement : equals, equalsIgnoreCase, null, espaces, tri alphabétique avec Collator. Code complet testé, gratuit."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/java-comparer-deux-chaines-ou-equals.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Java : comparer deux chaînes (== ou equals ?) — le piège expliqué, code à télécharger", "description": "Pourquoi == renvoie false sur deux chaînes identiques en Java, et comment comparer correctement : equals, equalsIgnoreCase, null, espaces, tri alphabétique avec Collator. Code complet testé, gratuit.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quelle est la différence entre == et equals en Java ?", "acceptedAnswer": {"@type": "Answer", "text": "== vérifie si deux variables désignent le même objet ; equals vérifie si les deux textes sont identiques."}}, {"@type": "Question", "name": "Comment écrire « différent de » ?", "acceptedAnswer": {"@type": "Answer", "text": "if (!a.equals(b))."}}, {"@type": "Question", "name": "Comment vérifier qu'une chaîne est vide ?", "acceptedAnswer": {"@type": "Answer", "text": "texte.isEmpty() (zéro caractère) ou texte.isBlank() (vide ou seulement des espaces, dès Java 11)."}}, {"@type": "Question", "name": "Et pour int ou char ?", "acceptedAnswer": {"@type": "Answer", "text": "Pour les types primitifs (int, char, boolean), == est correct : ils contiennent directement la valeur."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>Java : comparer deux chaînes (== ou equals ?) — le piège expliqué, code à télécharger</h1>
+<div class="liens"><a class="second" href="https://youtu.be/Zk1izlUQwms" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/java/comparer-chaines-equals" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Tu tapes le bon mot de passe, le programme affiche bien « secret » des deux côtés… et ton <code>if</code> répond <strong>faux</strong>. Le coupable est presque toujours <code>==</code>. En Java, pour comparer deux textes, on écrit <strong><code>a.equals(b)</code></strong>. Voici pourquoi, avec les cas qui piègent encore : majuscules, <code>null</code>, espaces et tri avec des accents.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 10 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p><p><strong>Matériel :</strong></p><ul><li>un JDK, version 11 ou plus récente</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/java/comparer-chaines-equals" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/Zk1izlUQwms" title="Java : comparer deux chaînes (== ou equals ?) — le piège expliqué, code à télécharger" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+
+<h2>La réponse en une ligne</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">if (saisi.equals(&quot;secret&quot;)) { ... }      // même texte ?  -&gt; equals
+if (!saisi.equals(&quot;secret&quot;)) { ... }     // différent ?   -&gt; !equals, jamais !=</pre>
+
+<h2>1. Lancer l'exemple</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Télécharger et décompresser le ZIP</h3><p>puis ouvrir le dossier <code>java\comparer-chaines-equals</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Double-cliquer sur lancer.bat</h3><p>il compile <code>ComparerChaines.java</code> puis l'exécute. Sous Linux ou macOS : <code>sh lancer.sh</code>.</p>
+
+<h2>2. Pourquoi == ne marche pas</h2>
+<p>Une variable <code>String</code> ne contient pas le texte : elle contient l'<strong>adresse</strong> d'un objet en mémoire.
+<code>==</code> demande « est-ce le <strong>même objet</strong> ? » ; <code>equals</code> demande « est-ce le
+<strong>même texte</strong> ? ».</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void piege() {
+    System.out.println(&quot;--- 1. Le piège du ==&quot;);
+    String attendu = &quot;secret&quot;;
+    String saisi = new String(&quot;secret&quot;);   // comme un texte lu au clavier ou dans un fichier
+    String litteral = &quot;secret&quot;;
+
+    System.out.println(&quot;saisi == attendu         : &quot; + (saisi == attendu));
+    System.out.println(&quot;litteral == attendu      : &quot; + (litteral == attendu));
+    System.out.println(&quot;saisi.equals(attendu)    : &quot; + saisi.equals(attendu));
+}</pre>
+<p>Le plus traître est la deuxième ligne affichée : deux textes écrits <strong>en dur</strong> dans le code partagent le même
+objet, donc <code>==</code> renvoie <code>true</code>… par chance. Dès que le texte vient du clavier ou d'un fichier,
+ça casse.</p>
+
+<h2>3. La bonne méthode : equals</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void equalsSimple() {
+    System.out.println(&quot;--- 2. equals dans un if&quot;);
+    String ville = new String(&quot;Tunis&quot;);
+    if (ville.equals(&quot;Tunis&quot;)) {
+        System.out.println(&quot;Ville reconnue&quot;);
+    }
+    if (!ville.equals(&quot;Paris&quot;)) {          // « différent de » : !a.equals(b), jamais !=
+        System.out.println(&quot;Ce n&#x27;est pas Paris&quot;);
+    }
+}</pre>
+
+<h2>4. Ignorer les majuscules</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void majuscules() {
+    System.out.println(&quot;--- 3. Majuscules&quot;);
+    System.out.println(&quot;OUI equals oui           : &quot; + &quot;OUI&quot;.equals(&quot;oui&quot;));
+    System.out.println(&quot;OUI equalsIgnoreCase oui : &quot; + &quot;OUI&quot;.equalsIgnoreCase(&quot;oui&quot;));
+}</pre>
+
+<h2>5. Éviter le NullPointerException</h2>
+<p>Si la variable vaut <code>null</code>, appeler <code>.equals</code> dessus plante. Deux solutions : mettre le texte connu
+<strong>à gauche</strong>, ou utiliser <code>Objects.equals</code>.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void valeurNull() {
+    System.out.println(&quot;--- 4. Valeur null&quot;);
+    String reponse = null;
+    try {
+        System.out.println(reponse.equals(&quot;oui&quot;));
+    } catch (NullPointerException e) {
+        System.out.println(&quot;reponse.equals(\&quot;oui\&quot;)    : NullPointerException&quot;);
+    }
+    System.out.println(&quot;\&quot;oui\&quot;.equals(reponse)    : &quot; + &quot;oui&quot;.equals(reponse));
+    System.out.println(&quot;Objects.equals(a, b)     : &quot; + Objects.equals(reponse, &quot;oui&quot;));
+}</pre>
+
+<h2>6. Les espaces invisibles</h2>
+<p>Un copier-coller ajoute souvent un espace. <code>strip()</code> (Java 11) enlève ceux du début et de la fin.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void espaces() {
+    System.out.println(&quot;--- 5. Espaces invisibles&quot;);
+    String saisi = &quot;  Tunis &quot;;
+    System.out.println(&quot;sans strip               : &quot; + saisi.equals(&quot;Tunis&quot;));
+    System.out.println(&quot;avec strip               : &quot; + saisi.strip().equals(&quot;Tunis&quot;));
+}</pre>
+
+<h2>7. Classer par ordre alphabétique</h2>
+<p><code>compareTo</code> renvoie un nombre négatif, zéro ou positif selon l'ordre. Mais il suit les codes Unicode : les
+majuscules passent avant les minuscules, et « école » se retrouve après « zèbre ». Pour un vrai ordre français :
+<code>Collator</code>.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void ordreAlphabetique() {
+    System.out.println(&quot;--- 6. Ordre alphabétique&quot;);
+    System.out.println(&quot;abricot compareTo banane : &quot; + &quot;abricot&quot;.compareTo(&quot;banane&quot;));
+    String[] mots = {&quot;zèbre&quot;, &quot;école&quot;, &quot;Banane&quot;, &quot;abricot&quot;};
+    Arrays.sort(mots);
+    System.out.println(&quot;sort simple              : &quot; + String.join(&quot;, &quot;, mots));
+    Arrays.sort(mots, Collator.getInstance(Locale.FRENCH));
+    System.out.println(&quot;sort avec Collator       : &quot; + String.join(&quot;, &quot;, mots));
+}</pre>
+
+<h2>8. Le même piège avec Integer</h2>
+<p>Java garde en réserve les <code>Integer</code> de −128 à 127. Jusque-là, <code>==</code> semble marcher ; à 128, il échoue.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void nombres() {
+    System.out.println(&quot;--- 7. Le même piège avec Integer&quot;);
+    Integer a = 127, b = 127, c = 128, d = 128;
+    System.out.println(&quot;127 == 127               : &quot; + (a == b));
+    System.out.println(&quot;128 == 128               : &quot; + (c == d));
+    System.out.println(&quot;128 equals 128           : &quot; + c.equals(d));
+}</pre>
+
+<h2>Le résultat complet</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 1. Le piège du ==
+saisi == attendu         : false
+litteral == attendu      : true
+saisi.equals(attendu)    : true
+--- 2. equals dans un if
+Ville reconnue
+Ce n&#x27;est pas Paris
+--- 3. Majuscules
+OUI equals oui           : false
+OUI equalsIgnoreCase oui : true
+--- 4. Valeur null
+reponse.equals(&quot;oui&quot;)    : NullPointerException
+&quot;oui&quot;.equals(reponse)    : false
+Objects.equals(a, b)     : false
+--- 5. Espaces invisibles
+sans strip               : false
+avec strip               : true
+--- 6. Ordre alphabétique
+abricot compareTo banane : -1
+sort simple              : Banane, abricot, zèbre, école
+sort avec Collator       : abricot, Banane, école, zèbre
+--- 7. Le même piège avec Integer
+127 == 127               : true
+128 == 128               : false
+128 equals 128           : true</pre>
+
+<h2>Les pièges les plus fréquents</h2>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>« Ça marche chez moi »</strong> : un test avec des textes écrits en dur ne prouve rien, car <code>==</code> peut renvoyer <code>true</code> par chance.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong><code>!=</code> sur des chaînes</strong> : même problème que <code>==</code>. Écris <code>!a.equals(b)</code>.</div>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" target="_blank" rel="noopener">Classe String (Oracle)</a> ·
+<a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.21.3" target="_blank" rel="noopener">L'opérateur == sur les références (spécification Java)</a> ·
+<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/Collator.html" target="_blank" rel="noopener">Classe Collator (Oracle)</a></p>
+
+<h2>Questions fréquentes</h2><h3>Quelle est la différence entre == et equals en Java ?</h3><p><code>==</code> vérifie si deux variables désignent le même objet ; <code>equals</code> vérifie si les deux textes sont identiques.</p><h3>Comment écrire « différent de » ?</h3><p><code>if (!a.equals(b))</code>.</p><h3>Comment vérifier qu&#x27;une chaîne est vide ?</h3><p><code>texte.isEmpty()</code> (zéro caractère) ou <code>texte.isBlank()</code> (vide ou seulement des espaces, dès Java 11).</p><h3>Et pour int ou char ?</h3><p>Pour les types primitifs (<code>int</code>, <code>char</code>, <code>boolean</code>), <code>==</code> est correct : ils contiennent directement la valeur.</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple compilé et testé le 10/12/2026 avec Java 21.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/java-comparer-deux-chaines-ou-equals-le.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="java-exception-in-thread-main.html">Java : « Exception in thread main » — lire la trace et corriger l&#x27;erreur (code à télécharger)</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li><li><a href="sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</a></li><li><a href="python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>

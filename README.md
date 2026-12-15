@@ -30,6 +30,12 @@ En ligne : https://idiasila2015-web.github.io/outils-gratuits/ (dépôt public `
   economie.gouv.fr. Ne pas donner de conseil fiscal personnalisé : toujours renvoyer aux sites officiels.
 - Après une modification : mettre à jour `lastmod` dans `sitemap.xml`, tester (calculs, téléphone 360 px), puis pousser.
 
+## Tutoriels (`tutos/`) — plan B indexation du 15/12/2026
+- Pages **générées**, ne pas les modifier à la main : `..\FabriqueVideo\.venv\Scripts\python.exe ..\FabriqueVideo\outils\site_tutos.py publier`
+  (source = modules de `FabriqueVideo\tutoriels`, liste `ORDRE` de `publier.py`). Le pilote le lance à chaque passage et pousse si ça change.
+- Une page par tutoriel, canonical vers elle-même, lien vidéo / code GitHub / article du blog, « À lire aussi », JSON-LD ; `tutos/index.html` ;
+  `sitemap.xml` réécrit (les URL hors `tutos/` sont conservées). Slugs figés dans `FabriqueVideo\data\site_tutos.json` : une URL ne change jamais.
+
 ## Google Search Console
 
 `google190784027b6a4b2d.html` prouve à Google que le site nous appartient (validé le 05/12/2026). **Ne pas le supprimer.** Le sitemap `sitemap.xml` est déclaré dans la Search Console et dans `robots.txt`.
