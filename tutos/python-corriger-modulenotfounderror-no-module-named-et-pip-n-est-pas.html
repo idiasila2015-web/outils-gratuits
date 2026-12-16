@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python : corriger « ModuleNotFoundError: No module named » et « &#x27;pip&#x27; n&#x27;est pas reconnu » — code à télécharger</title>
+<meta name="description" content="ModuleNotFoundError: No module named… alors que tu as fait pip install ? 6 causes (mauvais Python, py -m pip, sys.path, pillow → PIL, fichier csv.py) et leur correction. Code complet testé, gratuit.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/python-corriger-modulenotfounderror-no-module-named-et-pip-n-est-pas.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Python : corriger « ModuleNotFoundError: No module named » et « &#x27;pip&#x27; n&#x27;est pas reconnu » — code à télécharger">
+<meta property="og:description" content="ModuleNotFoundError: No module named… alors que tu as fait pip install ? 6 causes (mauvais Python, py -m pip, sys.path, pillow → PIL, fichier csv.py) et leur correction. Code complet testé, gratuit."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/python-corriger-modulenotfounderror-no-module-named-et-pip-n-est-pas.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Python : corriger « ModuleNotFoundError: No module named » et « 'pip' n'est pas reconnu » — code à télécharger", "description": "ModuleNotFoundError: No module named… alors que tu as fait pip install ? 6 causes (mauvais Python, py -m pip, sys.path, pillow → PIL, fichier csv.py) et leur correction. Code complet testé, gratuit.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ça marche dans le terminal mais pas dans VS Code, pourquoi ?", "acceptedAnswer": {"@type": "Answer", "text": "VS Code utilise un autre interpréteur (souvent un venv). Affiche sys.executable dans les deux et installe avec celui de VS Code."}}, {"@type": "Question", "name": "Faut-il installer en administrateur ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. py -m pip install --user nom installe pour ton compte seulement ; dans un venv, aucun droit spécial n'est nécessaire."}}, {"@type": "Question", "name": "Dans Jupyter, que faire ?", "acceptedAnswer": {"@type": "Answer", "text": "Dans une cellule, écris %pip install nom : la commande installe dans le Python du notebook."}}, {"@type": "Question", "name": "« No module named 'pip' » ?", "acceptedAnswer": {"@type": "Answer", "text": "pip lui-même manque : py -m ensurepip --upgrade, puis py -m pip install --upgrade pip."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>Python : corriger « ModuleNotFoundError: No module named » et « &#x27;pip&#x27; n&#x27;est pas reconnu » — code à télécharger</h1>
+<div class="liens"><a class="second" href="https://youtu.be/6jdHadavbBI" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/python/modulenotfounderror-pip" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Tu lances ton script et Python répond <code>ModuleNotFoundError: No module named 'requests'</code>… alors que tu viens de faire <code>pip install requests</code>. Ou bien Windows te dit que <code>'pip' n'est pas reconnu en tant que commande interne ou externe</code>. Dans 9 cas sur 10, le module est installé <strong>dans un autre Python</strong> que celui qui lance ton script. Voici comment le vérifier et corriger, avec un exemple qui reproduit les 6 causes.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 10 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p><p><strong>Matériel :</strong></p><ul><li>Python 3.8 ou plus récent</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/python/modulenotfounderror-pip" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/6jdHadavbBI" title="Python : corriger « ModuleNotFoundError: No module named » et « &#x27;pip&#x27; n&#x27;est pas reconnu » — code à télécharger" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+
+<h2>La réponse en une ligne</h2>
+<p>Installe le module <strong>par le Python qui lance ton script</strong>, pas avec la commande <code>pip</code> seule :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">py -m pip install requests          # Windows (lanceur py, conseillé par la documentation officielle)
+python3 -m pip install requests     # Linux / macOS</pre>
+<div style="background:#e8f5e9;border-left:4px solid #2e7d32;padding:10px 14px;margin:14px 0;color:#222"><strong>💡 Astuce :</strong> <strong>Pourquoi ça marche ?</strong> <code>pip</code> installe toujours dans le Python qui l'exécute. <code>py -m pip</code> lance le pip <em>de ce Python-là</em> : plus de doute possible, et plus besoin que <code>pip</code> soit dans le PATH (<a href="https://docs.python.org/fr/3/installing/index.html" target="_blank" rel="noopener">documentation officielle</a>).</div>
+
+<h2>1. Lancer l'exemple</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Télécharger et décompresser le ZIP</h3><p>puis ouvrir le dossier <code>python\modulenotfounderror-pip</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Double-cliquer sur lancer.bat</h3><p>le script crée ses petits modules de test tout seul. Sous Linux ou macOS : <code>sh lancer.sh</code>.</p>
+
+<h2>2. L'erreur</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">titre(&quot;1. L&#x27;erreur : importer un module qui n&#x27;est pas installé&quot;)
+try:
+    import module_exemple_absent  # noqa: F401  (ce module n&#x27;existe nulle part : c&#x27;est voulu)
+except ModuleNotFoundError as erreur:
+    print(f&quot;{type(erreur).__name__}: {erreur}&quot;)
+    print(&quot;-&gt; Python a cherché le module dans tous ses dossiers (sys.path) et ne l&#x27;a pas trouvé.&quot;)</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 1. L&#x27;erreur : importer un module qui n&#x27;est pas installé
+ModuleNotFoundError: No module named &#x27;module_exemple_absent&#x27;
+-&gt; Python a cherché le module dans tous ses dossiers (sys.path) et ne l&#x27;a pas trouvé.</pre>
+<p>Python cherche un module dans une liste de dossiers, <code>sys.path</code> : d'abord le dossier du script, puis ceux
+de son installation (<a href="https://docs.python.org/fr/3/tutorial/modules.html#the-module-search-path" target="_blank" rel="noopener">chemin de recherche des modules</a>).
+S'il ne le trouve nulle part, il s'arrête.</p>
+
+<h2>3. Cause n° 1 : le module est dans un autre Python</h2>
+<p>Tu as peut-être deux Python (celui du Microsoft Store et celui de python.org, ou un 3.12 et un 3.14), ou un
+<strong>environnement virtuel</strong> (venv) que ton éditeur active tout seul. Affiche celui qui lance ton script :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">titre(&quot;2. Quel Python lance ce script ? (la cause n° 1 du « pourtant je l&#x27;ai installé »)&quot;)
+# sys.executable = le chemin complet du python.exe qui exécute CE script.
+# pip installe dans le Python qui le lance : si ce n&#x27;est pas le même, le module reste introuvable.
+print(&quot;Programme :&quot;, Path(sys.executable).name)
+print(&quot;Version   :&quot;, f&quot;{sys.version_info.major}.{sys.version_info.minor}&quot;)
+dans_venv = sys.prefix != sys.base_prefix
+print(&quot;Environnement virtuel (venv) actif :&quot;, &quot;oui&quot; if dans_venv else &quot;non&quot;)
+print(&quot;La bonne commande pour installer DANS ce Python :&quot;)
+print(&quot;   Windows : py -m pip install nom_du_paquet&quot;)
+print(&quot;   partout : &lt;chemin de sys.executable&gt; -m pip install nom_du_paquet&quot;)</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 2. Quel Python lance ce script ? (la cause n° 1 du « pourtant je l&#x27;ai installé »)
+Programme : python.exe
+Version   : 3.14
+Environnement virtuel (venv) actif : non
+La bonne commande pour installer DANS ce Python :
+   Windows : py -m pip install nom_du_paquet
+   partout : &lt;chemin de sys.executable&gt; -m pip install nom_du_paquet</pre>
+<div style="background:#e8f5e9;border-left:4px solid #2e7d32;padding:10px 14px;margin:14px 0;color:#222"><strong>💡 Astuce :</strong> <strong>Sous VS Code ou PyCharm</strong>, regarde l'interpréteur choisi (en bas de la fenêtre dans VS Code). Installe ensuite avec ce même Python : <code>chemin\vers\python.exe -m pip install …</code>, ou depuis le terminal intégré une fois le venv activé.</div>
+
+<h2>4. Cause n° 2 : ton fichier .py n'est pas dans le bon dossier</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">titre(&quot;3. Un module « maison » rangé dans un autre dossier&quot;)
+outils = RESULTATS / &quot;mes_outils&quot;
+outils.mkdir(parents=True, exist_ok=True)
+(outils / &quot;calculs.py&quot;).write_text(
+    &quot;def ttc(ht, taux=0.20):\n    return round(ht * (1 + taux), 2)\n&quot;, encoding=&quot;utf-8&quot;)
+
+try:
+    import calculs  # noqa: F401
+except ModuleNotFoundError as erreur:
+    print(&quot;Avant :&quot;, f&quot;{type(erreur).__name__}: {erreur}&quot;)
+
+# Python cherche d&#x27;abord dans le dossier du script lancé, puis dans sys.path.
+# Solution propre : mettre calculs.py à côté du script, ou ajouter son dossier à sys.path.
+sys.path.insert(0, str(outils))
+import calculs  # noqa: E402
+
+print(&quot;Après ajout du dossier à sys.path : calculs.ttc(100) =&quot;, calculs.ttc(100))
+sys.path.remove(str(outils))</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 3. Un module « maison » rangé dans un autre dossier
+Avant : ModuleNotFoundError: No module named &#x27;calculs&#x27;
+Après ajout du dossier à sys.path : calculs.ttc(100) = 120.0</pre>
+<p>La solution la plus simple : mettre le module <strong>à côté</strong> du script qui l'importe. Ajouter un dossier à
+<code>sys.path</code> dépanne, mais reste une rustine.</p>
+
+<h2>5. Cause n° 3 : le nom à installer n'est pas le nom à importer</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 4. Le nom à installer n&#x27;est pas toujours le nom à importer
+   pip install pillow             -&gt;  import PIL
+   pip install opencv-python      -&gt;  import cv2
+   pip install beautifulsoup4     -&gt;  import bs4
+   pip install scikit-learn       -&gt;  import sklearn
+   pip install pyyaml             -&gt;  import yaml
+   pip install python-dateutil    -&gt;  import dateutil
+-&gt; « pip install PIL » ou « pip install cv2 » ne donnent pas le bon paquet.</pre>
+<p>Le nom du paquet sur PyPI (ce que tu donnes à pip) et le nom du module (ce que tu écris après <code>import</code>)
+sont parfois différents. Vérifie toujours la page officielle du paquet.</p>
+
+<h2>6. Cause n° 4 : un de tes fichiers porte le nom d'un module</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 5. Piège : un fichier à vous qui porte le nom d&#x27;un module
+Erreur obtenue : AttributeError: module &#x27;csv&#x27; has no attribute &#x27;reader&#x27;
+Après avoir renommé csv.py en mon_csv.py : OK</pre>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Ne nomme jamais un fichier</strong> <code>csv.py</code>, <code>random.py</code>, <code>email.py</code>, <code>requests.py</code> ou <code>pandas.py</code> : Python charge ton fichier à la place du vrai module. Pense aussi à supprimer le dossier <code>__pycache__</code> après avoir renommé.</div>
+
+<h2>7. « 'pip' n'est pas reconnu en tant que commande interne ou externe »</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">titre(&quot;6. « &#x27;pip&#x27; n&#x27;est pas reconnu en tant que commande interne » : passer par Python&quot;)
+# La commande « pip » seule n&#x27;existe que si le dossier Scripts de Python est dans le PATH.
+# « python -m pip » (ou « py -m pip » sous Windows) marche toujours, sans toucher au PATH.
+r = subprocess.run([sys.executable, &quot;-m&quot;, &quot;pip&quot;, &quot;--version&quot;], capture_output=True, text=True)
+print(&quot;pip disponible pour ce Python (python -m pip) :&quot;, &quot;oui&quot; if r.returncode == 0 else &quot;non&quot;)
+if r.returncode != 0:
+    print(&quot;-&gt; Le réinstaller : py -m ensurepip --upgrade&quot;)
+print(&quot;Commande « pip » seule trouvée dans le PATH   : voir « where pip » (Windows) ou « which pip »&quot;)</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 6. « &#x27;pip&#x27; n&#x27;est pas reconnu en tant que commande interne » : passer par Python
+pip disponible pour ce Python (python -m pip) : oui
+Commande « pip » seule trouvée dans le PATH   : voir « where pip » (Windows) ou « which pip »</pre>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Utiliser py -m pip</h3><p>c'est la solution immédiate, sans rien changer à Windows.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Si pip manque vraiment</h3><p>le réinstaller avec <code>py -m ensurepip --upgrade</code> (<a href="https://docs.python.org/fr/3/library/ensurepip.html" target="_blank" rel="noopener">module ensurepip</a>).</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Pour retrouver la commande pip seule</h3><p>relancer l'installateur de python.org, choisir « Modify » et cocher « Add Python to environment variables », ou réinstaller en cochant « Add python.exe to PATH » (<a href="https://docs.python.org/fr/3/using/windows.html" target="_blank" rel="noopener">Python sous Windows</a>). Ferme et rouvre ensuite le terminal.</p>
+
+<h2>8. Vérifier ses modules avant de lancer un programme</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">titre(&quot;7. Vérifier une liste de modules avant de lancer un programme&quot;)
+
+
+def verifier_modules(noms):
+    &quot;&quot;&quot;Renvoie la liste des modules introuvables et affiche la commande pour les installer.&quot;&quot;&quot;
+    manquants = []
+    for nom in noms:
+        present = importlib.util.find_spec(nom) is not None
+        print(f&quot;   {nom:&lt;22} {&#x27;présent&#x27; if present else &#x27;ABSENT&#x27;}&quot;)
+        if not present:
+            manquants.append(nom)
+    if manquants:
+        print(&quot;   À installer :&quot;, &quot;py -m pip install &quot; + &quot; &quot;.join(manquants))
+    return manquants
+
+
+verifier_modules([&quot;json&quot;, &quot;csv&quot;, &quot;sqlite3&quot;, &quot;module_exemple_absent&quot;])
+print()
+print(&quot;Terminé. (Ce script ne modifie rien en dehors de son dossier resultats/.)&quot;)</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 7. Vérifier une liste de modules avant de lancer un programme
+   json                   présent
+   csv                    présent
+   sqlite3                présent
+   module_exemple_absent  ABSENT
+   À installer : py -m pip install module_exemple_absent
+
+Terminé. (Ce script ne modifie rien en dehors de son dossier resultats/.)</pre>
+
+<h2>Le résultat complet</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 1. L&#x27;erreur : importer un module qui n&#x27;est pas installé
+ModuleNotFoundError: No module named &#x27;module_exemple_absent&#x27;
+-&gt; Python a cherché le module dans tous ses dossiers (sys.path) et ne l&#x27;a pas trouvé.
+
+--- 2. Quel Python lance ce script ? (la cause n° 1 du « pourtant je l&#x27;ai installé »)
+Programme : python.exe
+Version   : 3.14
+Environnement virtuel (venv) actif : non
+La bonne commande pour installer DANS ce Python :
+   Windows : py -m pip install nom_du_paquet
+   partout : &lt;chemin de sys.executable&gt; -m pip install nom_du_paquet
+
+--- 3. Un module « maison » rangé dans un autre dossier
+Avant : ModuleNotFoundError: No module named &#x27;calculs&#x27;
+Après ajout du dossier à sys.path : calculs.ttc(100) = 120.0
+
+--- 4. Le nom à installer n&#x27;est pas toujours le nom à importer
+   pip install pillow             -&gt;  import PIL
+   pip install opencv-python      -&gt;  import cv2
+   pip install beautifulsoup4     -&gt;  import bs4
+   pip install scikit-learn       -&gt;  import sklearn
+   pip install pyyaml             -&gt;  import yaml
+   pip install python-dateutil    -&gt;  import dateutil
+-&gt; « pip install PIL » ou « pip install cv2 » ne donnent pas le bon paquet.
+
+--- 5. Piège : un fichier à vous qui porte le nom d&#x27;un module
+Erreur obtenue : AttributeError: module &#x27;csv&#x27; has no attribute &#x27;reader&#x27;
+Après avoir renommé csv.py en mon_csv.py : OK
+
+--- 6. « &#x27;pip&#x27; n&#x27;est pas reconnu en tant que commande interne » : passer par Python
+pip disponible pour ce Python (python -m pip) : oui
+Commande « pip » seule trouvée dans le PATH   : voir « where pip » (Windows) ou « which pip »
+
+--- 7. Vérifier une liste de modules avant de lancer un programme
+   json                   présent
+   csv                    présent
+   sqlite3                présent
+   module_exemple_absent  ABSENT
+   À installer : py -m pip install module_exemple_absent
+
+Terminé. (Ce script ne modifie rien en dehors de son dossier resultats/.)</pre>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://docs.python.org/fr/3/installing/index.html" target="_blank" rel="noopener">Installer des modules Python</a> ·
+<a href="https://docs.python.org/fr/3/using/windows.html" target="_blank" rel="noopener">Python sous Windows</a> ·
+<a href="https://docs.python.org/fr/3/library/ensurepip.html" target="_blank" rel="noopener">ensurepip</a> ·
+<a href="https://docs.python.org/fr/3/tutorial/modules.html#the-module-search-path" target="_blank" rel="noopener">Chemin de recherche des modules</a></p>
+
+<h2>Questions fréquentes</h2><h3>Ça marche dans le terminal mais pas dans VS Code, pourquoi ?</h3><p>VS Code utilise un autre interpréteur (souvent un venv). Affiche <code>sys.executable</code> dans les deux et installe avec celui de VS Code.</p><h3>Faut-il installer en administrateur ?</h3><p>Non. <code>py -m pip install --user nom</code> installe pour ton compte seulement ; dans un venv, aucun droit spécial n'est nécessaire.</p><h3>Dans Jupyter, que faire ?</h3><p>Dans une cellule, écris <code>%pip install nom</code> : la commande installe dans le Python du notebook.</p><h3>« No module named &#x27;pip&#x27; » ?</h3><p>pip lui-même manque : <code>py -m ensurepip --upgrade</code>, puis <code>py -m pip install --upgrade pip</code>.</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 16/12/2026 avec Python 3.14 sous Windows 11.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/python-corriger-modulenotfounderror-no.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</a></li><li><a href="python-corriger-unicodedecodeerror-utf-8-codec-can-t-decode-byte.html">Python : corriger UnicodeDecodeError (&#x27;utf-8&#x27; codec can&#x27;t decode byte) en lisant un CSV — code à télécharger</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li><li><a href="sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>
