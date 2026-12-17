@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C# : FormatException « Le format de la chaîne d&#x27;entrée est incorrect » — 4 causes, le piège de la virgule, 5 corrections (code à télécharger)</title>
+<meta name="description" content="Corriger l&#x27;erreur C# FormatException « Le format de la chaîne d&#x27;entrée est incorrect » (Input string was not in a correct format) : champ vide, virgule ou point selon la culture, symbole €, piège 12,50 → 1250, et les corrections TryParse, InvariantCulture, NumberStyles. Code testé, gratuit.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/csharp-formatexception-le-format-de-la-chaine-d-entree-est-incorrect.html">
+<meta property="og:type" content="article"><meta property="og:title" content="C# : FormatException « Le format de la chaîne d&#x27;entrée est incorrect » — 4 causes, le piège de la virgule, 5 corrections (code à télécharger)">
+<meta property="og:description" content="Corriger l&#x27;erreur C# FormatException « Le format de la chaîne d&#x27;entrée est incorrect » (Input string was not in a correct format) : champ vide, virgule ou point selon la culture, symbole €, piège 12,50 → 1250, et les corrections TryParse, InvariantCulture, NumberStyles. Code testé, gratuit."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/csharp-formatexception-le-format-de-la-chaine-d-entree-est-incorrect.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "C# : FormatException « Le format de la chaîne d'entrée est incorrect » — 4 causes, le piège de la virgule, 5 c", "description": "Corriger l'erreur C# FormatException « Le format de la chaîne d'entrée est incorrect » (Input string was not in a correct format) : champ vide, virgule ou point selon la culture, symbole €, piège 12,50 → 1250, et les corrections TryParse, InvariantCulture, NumberStyles. Code testé, gratuit.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Que veut dire « Le format de la chaîne d'entrée est incorrect » ?", "acceptedAnswer": {"@type": "Answer", "text": "Que tu convertis un texte en nombre (Parse, Convert.ToInt32…) et que ce texte n'a pas la forme attendue : vide, virgule dans un entier, mauvais séparateur décimal, symbole ou lettre. En anglais : « Input string was not in a correct format »."}}, {"@type": "Question", "name": "Pourquoi ça marche sur mon PC et pas sur un autre ?", "acceptedAnswer": {"@type": "Answer", "text": "Parce que Parse utilise les paramètres régionaux de Windows : virgule en français, point en anglais. Indique la culture explicitement."}}, {"@type": "Question", "name": "Faut-il utiliser Parse ou TryParse ?", "acceptedAnswer": {"@type": "Answer", "text": "TryParse pour tout ce qui vient d'un humain (formulaire, console) : pas d'exception, juste false. Parse quand une valeur invalide est vraiment anormale (fichier qui doit être correct)."}}, {"@type": "Question", "name": "Pourquoi double.Parse(\"12,50\", CultureInfo.InvariantCulture) donne 1250 ?", "acceptedAnswer": {"@type": "Answer", "text": "Parce que dans la culture neutre la virgule sépare les milliers. Lis « 12,50 » avec la culture fr-FR, et « 12.50 » avec InvariantCulture."}}, {"@type": "Question", "name": "Est-ce la même erreur en VB.NET ou en ASP.NET ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, c'est la même exception .NET : mêmes causes, mêmes corrections (en VB.NET : Integer.TryParse)."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>C# : FormatException « Le format de la chaîne d&#x27;entrée est incorrect » — 4 causes, le piège de la virgule, 5 corrections (code à télécharger)</h1>
+<div class="liens"><a class="second" href="https://youtu.be/yoBNRIqDCGo" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/csharp/formatexception" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Ton programme C# s'arrête sur <strong>System.FormatException : Le format de la chaîne d'entrée est incorrect</strong> (en anglais : <em>Input string was not in a correct format</em>) ? Tu as demandé à .NET de transformer un texte en nombre (<code>int.Parse</code>, <code>decimal.Parse</code>, <code>Convert.ToInt32</code>…), et ce texte n'a pas la forme attendue. Voici les 4 causes qu'on retrouve presque toujours, le piège de la virgule qui ne déclenche <em>aucune</em> erreur, et 5 corrections propres. Exemple complet, testé, à télécharger.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 10 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p><p><strong>Matériel :</strong></p><ul><li>SDK .NET 6 ou plus (gratuit)</li><li>Visual Studio, VS Code ou un simple terminal</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/csharp/formatexception" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/yoBNRIqDCGo" title="C# : FormatException « Le format de la chaîne d&#x27;entrée est incorrect » — 4 causes, le piège de la virgule, 5 corrections (code à télécharger)" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+<h2>1. Ce que veut dire l'erreur</h2>
+<p><code>Parse</code> lit un texte et le transforme en nombre. S'il trouve un caractère qu'il n'attend pas (rien du tout,
+une virgule dans un entier, un point au lieu d'une virgule, un symbole €…), il lève une <code>FormatException</code>.
+Depuis .NET 8, le message anglais affiche même la valeur fautive entre apostrophes : regarde-la en premier.</p>
+<div style="background:#eef4fb;border-left:4px solid #1565c0;padding:10px 14px;margin:14px 0;color:#222"><strong>ℹ️ Bon à savoir :</strong> <strong>Point ou virgule ?</strong> <code>Parse</code> sans autre précision utilise les <em>paramètres régionaux du PC</em>. Sur un Windows réglé en français, le séparateur décimal est la virgule : « 12,50 » marche, « 12.50 » plante. Le même programme sur un PC réglé en anglais fait l'inverse. C'est pour ça que « ça marche chez moi ».</div>
+
+<h2>2. Les 4 causes les plus fréquentes</h2>
+<p><strong>A. Un champ resté vide</strong> (TextBox, cellule Excel, colonne d'un fichier) :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Cause A : un champ resté vide (TextBox, cellule, colonne de fichier)
+Essayer(&quot;A. champ vide&quot;, () =&gt;
+{
+    string quantite = &quot;&quot;;                  // l&#x27;utilisateur n&#x27;a rien tapé
+    int n = int.Parse(quantite);
+});</pre>
+<p><strong>B. Un nombre à virgule converti en entier.</strong> <code>int.Parse</code> n'accepte que des chiffres entiers.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Cause B : un nombre à virgule converti en entier
+Essayer(&quot;B. décimal dans un int&quot;, () =&gt;
+{
+    string quantite = &quot;2,5&quot;;               // int.Parse n&#x27;accepte que des chiffres entiers
+    int n = int.Parse(quantite);
+});</pre>
+<p><strong>C. Un point décimal sur un PC réglé en français</strong> (données venues d'un fichier, d'une API, d'un site en
+anglais) :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Cause C : un point décimal sur un PC réglé en français
+Essayer(&quot;C. point sur un PC français&quot;, () =&gt;
+{
+    string prix = &quot;12.50&quot;;                 // venu d&#x27;un fichier, d&#x27;une API, d&#x27;un site en anglais
+    decimal p = decimal.Parse(prix);       // le PC attend une virgule : 12,50
+});</pre>
+<p><strong>D. Du texte autour du nombre</strong> (unité, symbole monétaire) :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Cause D : du texte autour du nombre (unité, symbole monétaire)
+Essayer(&quot;D. symbole autour du nombre&quot;, () =&gt;
+{
+    string prix = &quot;12,50 €&quot;;
+    decimal p = decimal.Parse(prix);       // le symbole € n&#x27;est pas accepté par défaut
+});</pre>
+
+<h2>3. Le piège silencieux : 12,50 devient 1250</h2>
+<p>Beaucoup de réponses de forum disent « mets <code>CultureInfo.InvariantCulture</code> partout ». Attention : dans
+cette culture neutre, la virgule est le <strong>séparateur des milliers</strong> (comme dans « 1,000 » en anglais).
+<code>double.Parse</code> l'ignore… et ne signale rien :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// En culture neutre, la virgule est le séparateur des milliers (1,000 = mille) : elle est ignorée !
+double faux = double.Parse(&quot;12,50&quot;, inv);
+Console.WriteLine($&quot;double.Parse(\&quot;12,50\&quot;, InvariantCulture) = {faux.ToString(inv)}   &lt;- 1250 au lieu de 12,5, sans erreur !&quot;);</pre>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> Résultat constaté le 17/12/2026 : <strong>1250</strong> au lieu de 12,5, sans aucune erreur. Une facture fausse est bien pire qu'un plantage : choisis la culture selon <em>l'origine</em> du texte (voir corrections 2 et 3).</div>
+
+<h2>4. Les 5 corrections propres</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>&lt;code&gt;TryParse&lt;/code&gt; pour ce que tape l&#x27;utilisateur</h3><p>Il ne plante jamais : il renvoie <code>false</code>, et tu affiches un message clair (« Entrez un nombre entier »).</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>&lt;code&gt;CultureInfo.InvariantCulture&lt;/code&gt; pour les fichiers et les API</h3><p>Un fichier CSV/JSON écrit par un programme utilise presque toujours le point. Lis-le avec la culture neutre, il sera lu pareil sur tous les PC.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>La culture française pour la saisie</h3><p><code>decimal.Parse(texte, new CultureInfo("fr-FR"))</code> : la virgule est acceptée, même si le PC est réglé en anglais.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">4</span>&lt;code&gt;NumberStyles.Currency&lt;/code&gt; pour « 1 234,50 € »</h3><p>Ce style accepte le symbole monétaire et les espaces des milliers.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">5</span>&lt;code&gt;Trim()&lt;/code&gt; pour les copier-coller</h3><p><code>int.Parse</code> tolère déjà les espaces et retours à la ligne autour du nombre, mais pas l'<strong>espace insécable</strong> invisible qui vient d'Excel ou d'une page web. <code>Trim()</code> la retire.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Correction 1 : TryParse ne plante jamais, il renvoie false (pour une saisie de l&#x27;utilisateur)
+foreach (var saisie in new[] { &quot;&quot;, &quot;3&quot;, &quot;2,5&quot;, &quot;abc&quot; })
+{
+    if (int.TryParse(saisie, out int qte))
+        Console.WriteLine($&quot;1. TryParse     : « {saisie} » -&gt; quantité {qte}&quot;);
+    else
+        Console.WriteLine($&quot;1. TryParse     : « {saisie} » -&gt; refusé, on affiche « Entrez un nombre entier »&quot;);
+}
+
+// Correction 2 : une culture explicite pour les fichiers et les API (toujours le point)
+decimal prixFichier = decimal.Parse(&quot;12.50&quot;, inv);
+Console.WriteLine($&quot;2. Invariant    : « 12.50 » -&gt; {prixFichier} (lu avec InvariantCulture)&quot;);
+
+// Correction 3 : la culture française pour ce que tape l&#x27;utilisateur
+decimal prixSaisi = decimal.Parse(&quot;12,50&quot;, fr);
+Console.WriteLine($&quot;3. fr-FR        : « 12,50 » -&gt; {prixSaisi}&quot;);
+
+// Correction 4 : NumberStyles.Currency accepte le symbole € et les espaces des milliers
+string montant = &quot;1 234,50 €&quot;;                       // espaces normales : .NET les accepte comme séparateur des milliers
+if (decimal.TryParse(montant, NumberStyles.Currency, fr, out decimal total))
+    Console.WriteLine($&quot;4. Currency     : « 1 234,50 € » -&gt; {total}&quot;);
+
+// Correction 5 : Trim() pour l&#x27;espace insécable collée depuis Excel ou une page web
+// (int.Parse accepte déjà les espaces normales et les retours à la ligne autour du nombre, mais pas celle-ci)
+string colle = &quot;42\u00A0&quot;;                         // « 42 » suivi d&#x27;une espace insécable invisible
+Console.WriteLine($&quot;5. Trim         : int.TryParse sans Trim -&gt; {int.TryParse(colle, out _)}, avec Trim -&gt; {int.Parse(colle.Trim())}&quot;);</pre>
+
+<h2>5. Bonus : écrire ce qu'on relira</h2>
+<p>La moitié des FormatException viennent d'un fichier écrit avec la culture du PC (« 20,5 ») et relu avec une autre.
+Écris avec <code>ToString(CultureInfo.InvariantCulture)</code> ce que tu reliras avec <code>InvariantCulture</code> :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Bonus : écrire avec InvariantCulture ce qu&#x27;on relira avec InvariantCulture (fichier CSV, JSON, base)
+decimal tva = 20.5m;
+string ecrit = tva.ToString(inv);                 // &quot;20.5&quot; quel que soit le PC
+decimal relu = decimal.Parse(ecrit, inv);
+Console.WriteLine($&quot;Bonus          : écrit « {ecrit} », relu {relu} -&gt; aller-retour sans erreur&quot;);</pre>
+
+<h2>6. Le résultat</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">Culture du PC : fr-FR (séparateur décimal « , »)
+
+=== 1. Quatre façons de provoquer l&#x27;erreur ===
+A. champ vide : FormatException -&gt; The input string &#x27;&#x27; was not in a correct format.
+B. décimal dans un int : FormatException -&gt; The input string &#x27;2,5&#x27; was not in a correct format.
+C. point sur un PC français : FormatException -&gt; The input string &#x27;12.50&#x27; was not in a correct format.
+D. symbole autour du nombre : FormatException -&gt; The input string &#x27;12,50 €&#x27; was not in a correct format.
+
+=== 2. Le piège silencieux ===
+double.Parse(&quot;12,50&quot;, InvariantCulture) = 1250   &lt;- 1250 au lieu de 12,5, sans erreur !
+
+=== 3. Les corrections ===
+1. TryParse     : «  » -&gt; refusé, on affiche « Entrez un nombre entier »
+1. TryParse     : « 3 » -&gt; quantité 3
+1. TryParse     : « 2,5 » -&gt; refusé, on affiche « Entrez un nombre entier »
+1. TryParse     : « abc » -&gt; refusé, on affiche « Entrez un nombre entier »
+2. Invariant    : « 12.50 » -&gt; 12,50 (lu avec InvariantCulture)
+3. fr-FR        : « 12,50 » -&gt; 12,50
+4. Currency     : « 1 234,50 € » -&gt; 1234,50
+5. Trim         : int.TryParse sans Trim -&gt; False, avec Trim -&gt; 42
+Bonus          : écrit « 20.5 », relu 20,5 -&gt; aller-retour sans erreur</pre>
+
+<h2>Ce qu'il ne faut pas faire</h2>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Remplacer la virgule par un point avec <code>Replace</code></strong> : ça marche sur « 12,50 » et casse « 1.234,50 » ou « 1,234.50 ». Choisis plutôt la bonne culture.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Un try/catch vide autour du Parse</strong> : la valeur reste à 0 et le programme continue avec un chiffre faux. Utilise TryParse et dis à l'utilisateur ce qui ne va pas.</div>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://learn.microsoft.com/fr-fr/dotnet/api/system.formatexception" target="_blank" rel="noopener">Classe FormatException</a> ·
+<a href="https://learn.microsoft.com/fr-fr/dotnet/csharp/programming-guide/types/how-to-convert-a-string-to-a-number" target="_blank" rel="noopener">Convertir une chaîne en nombre</a> ·
+<a href="https://learn.microsoft.com/fr-fr/dotnet/api/system.int32.tryparse" target="_blank" rel="noopener">Int32.TryParse</a> ·
+<a href="https://learn.microsoft.com/fr-fr/dotnet/api/system.globalization.cultureinfo.invariantculture" target="_blank" rel="noopener">CultureInfo.InvariantCulture</a> ·
+<a href="https://learn.microsoft.com/fr-fr/dotnet/api/system.globalization.numberstyles" target="_blank" rel="noopener">NumberStyles</a> ·
+<a href="https://dotnet.microsoft.com/download" target="_blank" rel="noopener">Télécharger .NET</a> (Microsoft Learn)</p>
+
+<h2>Questions fréquentes</h2><h3>Que veut dire « Le format de la chaîne d&#x27;entrée est incorrect » ?</h3><p>Que tu convertis un texte en nombre (Parse, Convert.ToInt32…) et que ce texte n'a pas la forme attendue : vide, virgule dans un entier, mauvais séparateur décimal, symbole ou lettre. En anglais : « Input string was not in a correct format ».</p><h3>Pourquoi ça marche sur mon PC et pas sur un autre ?</h3><p>Parce que <code>Parse</code> utilise les paramètres régionaux de Windows : virgule en français, point en anglais. Indique la culture explicitement.</p><h3>Faut-il utiliser Parse ou TryParse ?</h3><p>TryParse pour tout ce qui vient d'un humain (formulaire, console) : pas d'exception, juste <code>false</code>. Parse quand une valeur invalide est vraiment anormale (fichier qui doit être correct).</p><h3>Pourquoi double.Parse(&quot;12,50&quot;, CultureInfo.InvariantCulture) donne 1250 ?</h3><p>Parce que dans la culture neutre la virgule sépare les milliers. Lis « 12,50 » avec la culture fr-FR, et « 12.50 » avec InvariantCulture.</p><h3>Est-ce la même erreur en VB.NET ou en ASP.NET ?</h3><p>Oui, c'est la même exception .NET : mêmes causes, mêmes corrections (en VB.NET : <code>Integer.TryParse</code>).</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 17/12/2026 avec le SDK .NET 9. Données fictives.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/c-formatexception-le-format-de-la.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="csharp-lire-et-ecrire-un-fichier-csv-sans-bibliotheque-textfieldparser.html">C# : lire et écrire un fichier CSV sans bibliothèque (TextFieldParser, code à télécharger)</a></li><li><a href="csharp-nullreferenceexception-la-reference-d-objet-n-est-pas-definie.html">C# : NullReferenceException « La référence d&#x27;objet n&#x27;est pas définie à une instance d&#x27;un objet » — 4 causes, 5 corrections (code à télécharger)</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li><li><a href="sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>
