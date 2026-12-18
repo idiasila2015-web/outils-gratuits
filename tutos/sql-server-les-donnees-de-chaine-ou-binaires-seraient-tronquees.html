@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Server : « Les données de chaîne ou binaires seraient tronquées » — trouver la colonne et corriger (code à télécharger)</title>
+<meta name="description" content="Corriger l&#x27;erreur SQL Server « String or binary data would be truncated » (2628 et 8152) : trouver toutes les lignes trop longues avec LEN et COL_LENGTH, le piège de la troncature silencieuse, agrandir la colonne, nettoyer la donnée. Script complet testé, gratuit.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/sql-server-les-donnees-de-chaine-ou-binaires-seraient-tronquees.html">
+<meta property="og:type" content="article"><meta property="og:title" content="SQL Server : « Les données de chaîne ou binaires seraient tronquées » — trouver la colonne et corriger (code à télécharger)">
+<meta property="og:description" content="Corriger l&#x27;erreur SQL Server « String or binary data would be truncated » (2628 et 8152) : trouver toutes les lignes trop longues avec LEN et COL_LENGTH, le piège de la troncature silencieuse, agrandir la colonne, nettoyer la donnée. Script complet testé, gratuit."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/sql-server-les-donnees-de-chaine-ou-binaires-seraient-tronquees.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "SQL Server : « Les données de chaîne ou binaires seraient tronquées » — trouver la colonne et corriger (code à", "description": "Corriger l'erreur SQL Server « String or binary data would be truncated » (2628 et 8152) : trouver toutes les lignes trop longues avec LEN et COL_LENGTH, le piège de la troncature silencieuse, agrandir la colonne, nettoyer la donnée. Script complet testé, gratuit.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment savoir quelle colonne pose problème avec l'erreur 8152 ?", "acceptedAnswer": {"@type": "Answer", "text": "Sur SQL Server 2019 ou plus récent, passe la base en niveau de compatibilité 150 ou plus : le message 2628 donne la colonne. Sinon, la requête de l'étape 3 (LEN comparé à COL_LENGTH) trouve toutes les valeurs trop longues, sur n'importe quelle version."}}, {"@type": "Question", "name": "Pourquoi aucune ligne n'est insérée alors qu'une seule est trop longue ?", "acceptedAnswer": {"@type": "Answer", "text": "Une instruction SQL est tout ou rien : si une ligne échoue, l'instruction entière est annulée. Corrige ou écarte la ligne fautive, puis relance."}}, {"@type": "Question", "name": "varchar(max) règle-t-il le problème ?", "acceptedAnswer": {"@type": "Answer", "text": "Il accepte jusqu'à 2 Go, mais ne se met pas dans un index classique et cache les données aberrantes. Choisis plutôt une taille réaliste (un nom : 100, un e-mail : 254)."}}, {"@type": "Question", "name": "Le message parle de données binaires, pourquoi ?", "acceptedAnswer": {"@type": "Answer", "text": "Le même message sert aux colonnes texte (char, varchar, nchar, nvarchar) et binaires (binary, varbinary). Dans 99 % des cas, c'est du texte trop long."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>SQL Server : « Les données de chaîne ou binaires seraient tronquées » — trouver la colonne et corriger (code à télécharger)</h1>
+<div class="liens"><a class="second" href="https://youtu.be/HaGKczIhXtQ" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/sql/sqlserver-donnees-tronquees" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Ton import ou ton logiciel s'arrête net sur <strong>« Les données de chaîne ou binaires seraient tronquées »</strong> (en anglais <em>String or binary data would be truncated</em>) ? Une valeur est plus longue que la colonne qui doit la recevoir, et SQL Server refuse <strong>toute</strong> l'instruction. Voici comment trouver la colonne et <strong>toutes</strong> les lignes fautives, puis corriger, sur des données <strong>fictives</strong>.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 15 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant à intermédiaire</p><p><strong>Matériel :</strong></p><ul><li>SQL Server (Express gratuit compris) ; le message détaillé demande SQL Server 2019 ou plus récent</li><li>SSMS, VS Code ou sqlcmd</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/sql/sqlserver-donnees-tronquees" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/HaGKczIhXtQ" title="SQL Server : « Les données de chaîne ou binaires seraient tronquées » — trouver la colonne et corriger (code à télécharger)" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+<div style="background:#eef4fb;border-left:4px solid #1565c0;padding:10px 14px;margin:14px 0;color:#222"><strong>ℹ️ Bon à savoir :</strong> <strong>Deux numéros pour la même erreur.</strong> <strong>8152</strong> : l'ancien message, sans le nom de la colonne. <strong>2628</strong> : le message détaillé, avec la table, la colonne et la valeur coupée. D'après Microsoft, le 2628 est utilisé par défaut depuis SQL Server 2019 quand la base est en niveau de compatibilité 150 ou plus (réglage <code>VERBOSE_TRUNCATION_WARNINGS</code>) ; en niveau 140 ou moins, il faut l'indicateur de trace 460.</div>
+
+<h2>1. Lancer l'exemple</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Télécharger et décompresser le ZIP</h3><p>puis ouvrir le dossier <code>sql\sqlserver-donnees-tronquees</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Double-cliquer sur lancer.bat</h3><p>il lance <code>tronquees.sql</code> avec <code>sqlcmd</code> dans <code>tempdb</code> : rien n'est modifié dans tes bases. Avec SQL Server Express, remplace <code>localhost</code> par <code>localhost\SQLEXPRESS</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Ou dans SSMS</h3><p>ouvre <code>tronquees.sql</code>, choisis une base de test, puis F5.</p>
+
+<h2>2. L'erreur : une seule valeur trop longue bloque tout</h2>
+<p>La table <code>Clients_demo</code> accepte un nom de 15 caractères. Dans l'import, « Boulangerie du Centre-Ville » en
+fait 27. Résultat : l'<code>INSERT ... SELECT</code> s'arrête et <strong>aucune</strong> des 5 lignes n'est copiée.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 1. L&#x27;ERREUR : une seule valeur trop longue et TOUT l&#x27;INSERT est annulé.
+PRINT N&#x27;--- 1. INSERT ... SELECT de toutes les lignes&#x27;;
+BEGIN TRY
+    INSERT INTO dbo.Clients_demo (Nom, CodePostal, Telephone)
+    SELECT Nom, CodePostal, Telephone FROM dbo.Import_demo ORDER BY Ligne;
+END TRY
+BEGIN CATCH
+    PRINT CONCAT(N&#x27;Erreur &#x27;, ERROR_NUMBER(), N&#x27; : &#x27;, ERROR_MESSAGE());
+END CATCH;
+DECLARE @n int = (SELECT COUNT(*) FROM dbo.Clients_demo);
+PRINT CONCAT(N&#x27;Lignes dans Clients_demo : &#x27;, @n, N&#x27;  &lt;- rien n&#x27;&#x27;est passé&#x27;);
+
+-- Le même message en français (il dépend de la langue de la connexion) :
+SET LANGUAGE Français;
+BEGIN TRY
+    INSERT INTO dbo.Clients_demo (Nom, CodePostal) VALUES (N&#x27;Boulangerie du Centre-Ville&#x27;, &#x27;69002&#x27;);
+END TRY
+BEGIN CATCH
+    PRINT CONCAT(N&#x27;Erreur &#x27;, ERROR_NUMBER(), N&#x27; : &#x27;, ERROR_MESSAGE());
+END CATCH;
+SET LANGUAGE us_english;
+--    Le message ne cite que la PREMIÈRE valeur fautive : il peut y en avoir d&#x27;autres.</pre>
+<p>Le message dit tout : la table, la colonne (<code>Nom</code>) et le début de la valeur coupée
+(<code>'Boulangerie du '</code>). Mais il ne cite que la <strong>première</strong> valeur fautive : il peut y en avoir
+d'autres, dans d'autres colonnes.</p>
+
+<h2>3. Trouver TOUTES les lignes trop longues</h2>
+<p>On compare la longueur de chaque valeur (<code>LEN</code>) à la taille de la colonne (<code>COL_LENGTH</code>).
+Attention : <code>COL_LENGTH</code> donne des <strong>octets</strong>. Pour <code>nvarchar</code> (2 octets par
+caractère), on divise par 2.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 2. TROUVER TOUTES les lignes fautives : comparer LEN() à la taille de chaque colonne.
+--    COL_LENGTH donne la taille en OCTETS : nvarchar = 2 octets par caractère, d&#x27;où le / 2.
+PRINT N&#x27;--- 2. Lignes trop longues (taille maximale de la colonne entre crochets)&#x27;;
+DECLARE @maxNom int = COL_LENGTH(N&#x27;dbo.Clients_demo&#x27;, N&#x27;Nom&#x27;) / 2,          -- 30 octets -&gt; 15
+        @maxCP  int = COL_LENGTH(N&#x27;dbo.Clients_demo&#x27;, N&#x27;CodePostal&#x27;),       -- char : 1 octet
+        @maxTel int = COL_LENGTH(N&#x27;dbo.Clients_demo&#x27;, N&#x27;Telephone&#x27;);
+SELECT Ligne,
+       CASE WHEN LEN(Nom)        &gt; @maxNom THEN CONCAT(N&#x27;Nom &#x27;, LEN(Nom), N&#x27; [&#x27;, @maxNom, N&#x27;]&#x27;) ELSE N&#x27;&#x27; END AS Nom_trop_long,
+       CASE WHEN LEN(CodePostal) &gt; @maxCP  THEN CONCAT(N&#x27;CP &#x27;, LEN(CodePostal), N&#x27; [&#x27;, @maxCP, N&#x27;]&#x27;) ELSE N&#x27;&#x27; END AS CP_trop_long,
+       CASE WHEN LEN(Telephone)  &gt; @maxTel THEN CONCAT(N&#x27;Tel &#x27;, LEN(Telephone), N&#x27; [&#x27;, @maxTel, N&#x27;]&#x27;) ELSE N&#x27;&#x27; END AS Tel_trop_long
+FROM dbo.Import_demo
+WHERE LEN(Nom) &gt; @maxNom OR LEN(CodePostal) &gt; @maxCP OR LEN(Telephone) &gt; @maxTel
+ORDER BY Ligne;
+--    LEN ignore les espaces de fin : &#x27;06000 &#x27; fait 5, et SQL Server l&#x27;accepte dans char(5).</pre>
+<p>Deux lignes coincent : le nom de la ligne 2 et le téléphone « +33 6 12 34 56 78 » de la ligne 3 (17 caractères pour
+10). Les codes postaux « 1000 » et « 06000 » (avec un espace à la fin) passent : les espaces de fin sont coupés sans
+erreur, et <code>LEN</code> ne les compte pas.</p>
+
+<h2>4. Le piège : la troncature silencieuse</h2>
+<p>L'erreur ne se déclenche que pour l'écriture dans une <strong>colonne</strong>. Une <strong>variable</strong> ou un
+<code>CAST</code> trop court coupe la valeur <strong>sans rien dire</strong>. Et un <code>DECLARE @x varchar</code> sans
+taille ne garde qu'<strong>un seul caractère</strong>.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 3. LE PIÈGE : une variable ou un CAST trop court coupe SANS AUCUNE ERREUR.
+PRINT N&#x27;--- 3. Troncature silencieuse (pas d&#x27;&#x27;erreur !)&#x27;;
+DECLARE @nom nvarchar(15) = N&#x27;Boulangerie du Centre-Ville&#x27;;
+DECLARE @sansTaille varchar = &#x27;Atelier Nour&#x27;;        -- varchar sans taille dans DECLARE = varchar(1)
+PRINT CONCAT(N&#x27;Variable nvarchar(15) : [&#x27;, @nom, N&#x27;]&#x27;);
+PRINT CONCAT(N&#x27;DECLARE varchar sans taille : [&#x27;, @sansTaille, N&#x27;]  &lt;- 1 seul caractère&#x27;);
+PRINT CONCAT(N&#x27;CAST(... AS varchar(5)) : [&#x27;, CAST(&#x27;0612345678&#x27; AS varchar(5)), N&#x27;]&#x27;);</pre>
+<p>C'est souvent là que se cache la vraie cause dans une procédure stockée : un paramètre <code>@nom varchar(20)</code>
+coupe la donnée avant même l'<code>INSERT</code>, sans erreur.</p>
+
+<h2>5. Correction 1 : agrandir la colonne</h2>
+<p>Si la donnée est juste et la colonne trop petite, on l'agrandit avec <code>ALTER COLUMN</code>. Redis bien
+<code>NOT NULL</code> : sans lui, la colonne redevient « NULL autorisé ».</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 4. CORRECTION 1 : la colonne est vraiment trop petite -&gt; l&#x27;agrandir (garder NOT NULL !).
+PRINT N&#x27;--- 4. ALTER COLUMN : Nom passe à nvarchar(60), Telephone à varchar(20)&#x27;;
+ALTER TABLE dbo.Clients_demo ALTER COLUMN Nom       nvarchar(60) NOT NULL;
+ALTER TABLE dbo.Clients_demo ALTER COLUMN Telephone varchar(20)  NULL;</pre>
+
+<h2>6. Correction 2 : nettoyer la donnée avant l'insertion</h2>
+<p>Si la donnée est mal formée (espaces, indicatif +33, zéro manquant du code postal), on la nettoie dans le
+<code>SELECT</code>, à l'intérieur d'une transaction.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 5. CORRECTION 2 : la donnée est mal formée -&gt; la nettoyer avant l&#x27;INSERT.
+--    Téléphone : on enlève espaces, points, tirets ; +33 devient 0. Code postal : 4 chiffres -&gt; zéro devant.
+PRINT N&#x27;--- 5. Nettoyage puis INSERT&#x27;;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    INSERT INTO dbo.Clients_demo (Nom, CodePostal, Telephone)
+    SELECT LTRIM(RTRIM(Nom)),
+           RIGHT(&#x27;00000&#x27; + LTRIM(RTRIM(CodePostal)), 5),
+           REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(Telephone, &#x27; &#x27;, &#x27;&#x27;), &#x27;.&#x27;, &#x27;&#x27;), &#x27;-&#x27;, &#x27;&#x27;), &#x27;+33&#x27;, &#x27;0&#x27;), &#x27;(0)&#x27;, &#x27;&#x27;)
+    FROM dbo.Import_demo ORDER BY Ligne;
+    SET @n = @@ROWCOUNT;
+    COMMIT;
+    PRINT CONCAT(N&#x27;Lignes insérées : &#x27;, @n);
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT &gt; 0 ROLLBACK;
+    PRINT CONCAT(N&#x27;Erreur &#x27;, ERROR_NUMBER(), N&#x27; : &#x27;, ERROR_MESSAGE());
+END CATCH;
+--    Les Id ne commencent pas à 1 : les INSERT ratés ont quand même consommé des numéros IDENTITY (normal).
+SELECT Id, Nom, &#x27;[&#x27; + CodePostal + &#x27;]&#x27; AS CodePostal, Telephone FROM dbo.Clients_demo ORDER BY Id;</pre>
+
+<h2>7. Correction 3 : couper exprès, en gardant une trace</h2>
+<p>Si on <em>accepte</em> de perdre la fin du texte (un libellé trop long dans un logiciel qu'on ne peut pas modifier),
+on coupe avec <code>LEFT</code> et on note les lignes coupées pour les relire.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 6. CORRECTION 3 (à éviter sauf choix assumé) : couper volontairement avec LEFT et le signaler.
+PRINT N&#x27;--- 6. LEFT(Nom, 15) : couper exprès, en gardant une trace&#x27;;
+SELECT Ligne, LEFT(Nom, 15) AS Nom_coupe,
+       CASE WHEN LEN(Nom) &gt; 15 THEN N&#x27;coupé (&#x27; + CAST(LEN(Nom) AS nvarchar(5)) + N&#x27; car.)&#x27; ELSE N&#x27;&#x27; END AS Note
+FROM dbo.Import_demo WHERE LEN(Nom) &gt; 15;</pre>
+
+<h2>8. Le résultat</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 0. Import : 5 lignes à copier dans Clients_demo
+--- 1. INSERT ... SELECT de toutes les lignes
+Erreur 2628 : String or binary data would be truncated in table &#x27;tempdb.dbo.Clients_demo&#x27;, column &#x27;Nom&#x27;. Truncated value: &#x27;Boulangerie du &#x27;.
+Lignes dans Clients_demo : 0  &lt;- rien n&#x27;est passé
+Le paramètre de langue est passé à Français.
+Erreur 2628 : Les données de chaîne ou binaires seraient tronquées dans la table &#x27;tempdb.dbo.Clients_demo&#x27;, colonne &#x27;Nom&#x27;. Valeur tronquée : &#x27;Boulangerie du &#x27;.
+Changed language setting to us_english.
+--- 2. Lignes trop longues (taille maximale de la colonne entre crochets)
+Ligne Nom_trop_long CP_trop_long Tel_trop_long
+----- ------------- ------------ -------------
+2 Nom 27 [15]  
+3   Tel 17 [10]
+--- 3. Troncature silencieuse (pas d&#x27;erreur !)
+Variable nvarchar(15) : [Boulangerie du ]
+DECLARE varchar sans taille : [A]  &lt;- 1 seul caractère
+CAST(... AS varchar(5)) : [06123]
+--- 4. ALTER COLUMN : Nom passe à nvarchar(60), Telephone à varchar(20)
+--- 5. Nettoyage puis INSERT
+Lignes insérées : 5
+Id Nom CodePostal Telephone
+-- --- ---------- ---------
+4 Atelier Nour [75011] 0612345678
+5 Boulangerie du Centre-Ville [69002] 0478000000
+6 Café Yasmine [13001] 0612345678
+7 Dépôt Karim [01000] 0123456789
+8 Épicerie Lina [06000] 0493000000
+--- 6. LEFT(Nom, 15) : couper exprès, en gardant une trace
+Ligne Nom_coupe Note
+----- --------- ----
+2 Boulangerie du  coupé (27 car.)
+--- Fin : tables de démonstration supprimées</pre>
+
+<h2>Les 4 pièges les plus fréquents</h2>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>SET ANSI_WARNINGS OFF</strong> fait disparaître l'erreur… en coupant les données sans prévenir (testé : 'abcdefgh' devient 'abcde'). Ce n'est pas une correction, c'est une perte de données.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Import Excel / CSV ou logiciel de gestion</strong> : la valeur fautive est souvent un libellé ou une référence trop longs dans le fichier. Lance la requête de l'étape 3 sur la table d'import.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Classement UTF-8</strong> : en <code>varchar</code> avec un classement <code>_UTF8</code>, une lettre accentuée prend 2 octets. « éééé » (4 caractères) ne tient pas dans un <code>varchar(5)</code> (testé). <code>nvarchar</code> évite la surprise.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Fais une sauvegarde</strong> avant tout <code>ALTER TABLE</code> sur une vraie base, et vérifie qu'aucune vue, index ou application ne dépend de la taille de la colonne.</div>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://learn.microsoft.com/fr-fr/sql/t-sql/statements/alter-database-scoped-configuration-transact-sql#verbose_truncation_warnings---on--off-" target="_blank" rel="noopener">VERBOSE_TRUNCATION_WARNINGS, erreurs 2628 et 8152 (Microsoft Learn)</a> ·
+<a href="https://learn.microsoft.com/fr-fr/sql/t-sql/data-types/char-and-varchar-transact-sql" target="_blank" rel="noopener">char et varchar (Microsoft Learn)</a> ·
+<a href="https://learn.microsoft.com/fr-fr/sql/t-sql/statements/alter-table-transact-sql" target="_blank" rel="noopener">ALTER TABLE (Microsoft Learn)</a></p>
+
+<h2>Questions fréquentes</h2><h3>Comment savoir quelle colonne pose problème avec l&#x27;erreur 8152 ?</h3><p>Sur SQL Server 2019 ou plus récent, passe la base en niveau de compatibilité 150 ou plus : le message 2628 donne la colonne. Sinon, la requête de l'étape 3 (LEN comparé à COL_LENGTH) trouve toutes les valeurs trop longues, sur n'importe quelle version.</p><h3>Pourquoi aucune ligne n&#x27;est insérée alors qu&#x27;une seule est trop longue ?</h3><p>Une instruction SQL est tout ou rien : si une ligne échoue, l'instruction entière est annulée. Corrige ou écarte la ligne fautive, puis relance.</p><h3>varchar(max) règle-t-il le problème ?</h3><p>Il accepte jusqu'à 2 Go, mais ne se met pas dans un index classique et cache les données aberrantes. Choisis plutôt une taille réaliste (un nom : 100, un e-mail : 254).</p><h3>Le message parle de données binaires, pourquoi ?</h3><p>Le même message sert aux colonnes texte (char, varchar, nchar, nvarchar) et binaires (binary, varbinary). Dans 99 % des cas, c'est du texte trop long.</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 18/12/2026 avec SQL Server 2022. Données fictives.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/sql-server-les-donnees-de-chaine-ou.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li><li><a href="sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</a></li><li><a href="python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</a></li><li><a href="python-corriger-modulenotfounderror-no-module-named-et-pip-n-est-pas.html">Python : corriger « ModuleNotFoundError: No module named » et « &#x27;pip&#x27; n&#x27;est pas reconnu » — code à télécharger</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>
