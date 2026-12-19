@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerShell : « n&#x27;est pas reconnu comme nom d&#x27;applet de commande » — les 6 causes et la solution (npm, pip, python, node)</title>
+<meta name="description" content="Corriger l&#x27;erreur PowerShell « Le terme … n&#x27;est pas reconnu comme nom d&#x27;applet de commande, fonction, fichier de script ou programme exécutable » : faute de frappe, script sans .\, chemin avec espaces, fonction d&#x27;un autre script, module non chargé, programme absent du PATH (npm, pip, python, node). Script de test gratuit.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/powershell-n-est-pas-reconnu-comme-nom-d-applet-de-commande.html">
+<meta property="og:type" content="article"><meta property="og:title" content="PowerShell : « n&#x27;est pas reconnu comme nom d&#x27;applet de commande » — les 6 causes et la solution (npm, pip, python, node)">
+<meta property="og:description" content="Corriger l&#x27;erreur PowerShell « Le terme … n&#x27;est pas reconnu comme nom d&#x27;applet de commande, fonction, fichier de script ou programme exécutable » : faute de frappe, script sans .\, chemin avec espaces, fonction d&#x27;un autre script, module non chargé, programme absent du PATH (npm, pip, python, node). Script de test gratuit."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/powershell-n-est-pas-reconnu-comme-nom-d-applet-de-commande.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "PowerShell : « n'est pas reconnu comme nom d'applet de commande » — les 6 causes et la solution (npm, pip, pyt", "description": "Corriger l'erreur PowerShell « Le terme … n'est pas reconnu comme nom d'applet de commande, fonction, fichier de script ou programme exécutable » : faute de frappe, script sans .\\, chemin avec espaces, fonction d'un autre script, module non chargé, programme absent du PATH (npm, pip, python, node). ", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Pourquoi ça marche dans l'invite de commandes (cmd) et pas dans PowerShell ?", "acceptedAnswer": {"@type": "Answer", "text": "cmd cherche aussi dans le dossier courant ; PowerShell non. Dans PowerShell, ajoute .\\ devant le nom du fichier."}}, {"@type": "Question", "name": "« pip n'est pas reconnu » mais python marche ?", "acceptedAnswer": {"@type": "Answer", "text": "Utilise py -m pip install … (ou python -m pip) : pip est alors lancé par le Python que tu utilises."}}, {"@type": "Question", "name": "Comment savoir où se trouve un programme ?", "acceptedAnswer": {"@type": "Answer", "text": "Get-Command node ou where.exe node affichent son chemin s'il est dans le PATH."}}, {"@type": "Question", "name": "C'est la même chose que « l'exécution de scripts est désactivée » ?", "acceptedAnswer": {"@type": "Answer", "text": "Non : là, le script est trouvé mais bloqué par la stratégie d'exécution. Ici, PowerShell ne trouve rien du tout."}}, {"@type": "Question", "name": "Puis-je réutiliser le script ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>PowerShell : « n&#x27;est pas reconnu comme nom d&#x27;applet de commande » — les 6 causes et la solution (npm, pip, python, node)</h1>
+<div class="liens"><a class="second" href="https://youtu.be/-hftKLq1H6s" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/powershell/commande-non-reconnue" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Tu tapes une commande dans PowerShell et il répond en rouge : <em>« Le terme « xxx » n'est pas reconnu comme nom d'applet de commande, fonction, fichier de script ou programme exécutable »</em>. Ça arrive avec <code>npm</code>, <code>pip</code>, <code>python</code>, <code>node</code>, <code>git</code>, ou ton propre script. Le sens est simple : PowerShell n'a trouvé <strong>aucune</strong> commande de ce nom. Voici les 6 causes les plus fréquentes, chacune reproduite puis corrigée par un petit script gratuit, <strong>sans rien changer sur ton PC</strong>.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 10 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p><p><strong>Matériel :</strong></p><ul><li>Windows 10 ou 11 (PowerShell 5.1 déjà installé)</li><li>aucun logiciel à installer</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le script de test (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/powershell/commande-non-reconnue" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/-hftKLq1H6s" title="PowerShell : « n&#x27;est pas reconnu comme nom d&#x27;applet de commande » — les 6 causes et la solution (npm, pip, python, node)" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+<h2>Le message exact</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 1. Le message complet (ici une faute de frappe : Get-ChildItme au lieu de Get-ChildItem)
+    Le terme « Get-ChildItme » n&#x27;est pas reconnu comme nom d&#x27;applet de commande, fonction, fichier de script ou programme exécutable. Vérifiez l&#x27;orthographe du nom, ou si un chemin d&#x27;accès existe, vérifiez que le chemin d&#x27;accès est correct et réessayez.</pre>
+<p>En anglais (PowerShell 7) : <em>The term 'xxx' is not recognized as a name of a cmdlet, function, script file, or
+executable program.</em> Le nom entre guillemets est <strong>le mot que PowerShell n'a pas trouvé</strong> : lis-le bien,
+c'est souvent lui qui donne la cause (un mot coupé à l'espace, une faute, un programme connu…).</p>
+
+<h2>Où PowerShell cherche une commande</h2>
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;font-family:Arial,sans-serif;font-size:14px" role="img" aria-label="Où PowerShell cherche une commande">
+<text x="320" y="22" text-anchor="middle" font-weight="bold" font-size="16">Où PowerShell cherche « xxx » (dans cet ordre)</text>
+<g>
+<rect x="20" y="38" width="600" height="30" rx="6" fill="#1565c0"/><text x="32" y="58" fill="#fff">1. Alias (ls, dir, cd…)</text>
+<rect x="20" y="74" width="600" height="30" rx="6" fill="#2e7d32"/><text x="32" y="94" fill="#fff">2. Fonctions déjà chargées (dot-sourcing, profil, Import-Module)</text>
+<rect x="20" y="110" width="600" height="30" rx="6" fill="#6a1b9a"/><text x="32" y="130" fill="#fff">3. Applets de commande des modules (Get-ChildItem…)</text>
+<rect x="20" y="146" width="600" height="30" rx="6" fill="#e65100"/><text x="32" y="166" fill="#fff">4. Programmes et scripts des dossiers du PATH (node, pip, git…)</text>
+<rect x="20" y="182" width="600" height="30" rx="6" fill="#c62828"/><text x="32" y="202" fill="#fff">Le dossier courant n'est JAMAIS parcouru : écrire .\script.ps1</text>
+</g>
+<text x="320" y="238" text-anchor="middle" fill="#444">Rien trouvé nulle part → « n'est pas reconnu comme nom d'applet de commande… »</text>
+</svg>
+<p>Pour savoir si une commande existe et d'où elle vient : <code>Get-Command node</code> (ou <code>where.exe node</code>
+pour un programme).</p>
+
+<h2>Le script de test</h2>
+<p>Chaque cas passe par cette petite fonction : elle lance le code et, si une commande est introuvable, affiche son nom
+au lieu de tout arrêter.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45"># Lance un bloc de code ; si une commande est introuvable, affiche laquelle au lieu de planter
+function Essayer([scriptblock]$bloc) {
+    try { &amp; $bloc }
+    catch [System.Management.Automation.CommandNotFoundException] {
+        Write-Output &quot;    ERREUR : « $($_.TargetObject) » n&#x27;est pas reconnu  ($($_.FullyQualifiedErrorId))&quot;
+    }
+}</pre>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Télécharger et décompresser le ZIP</h3><p>puis ouvrir le dossier <code>powershell\commande-non-reconnue</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Double-cliquer sur lancer.bat</h3><p>il lance <code>verifier.ps1</code> ; les fichiers de test vont dans <code>bac_a_sable\</code> et le PATH n'est changé que dans cette fenêtre.</p>
+
+<h2>Cause 1 : une faute de frappe</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">Write-Output &#x27;--- 1. Le message complet (ici une faute de frappe : Get-ChildItme au lieu de Get-ChildItem)&#x27;
+try { Get-ChildItme } catch { Write-Output (&#x27;    &#x27; + $_.Exception.Message) }
+Write-Output &#x27;  Correction : retrouver le vrai nom avec un joker (ou la touche Tab pour compléter)&#x27;
+Get-Command -Name &#x27;*ChildItem*&#x27; -CommandType Cmdlet | ForEach-Object { Write-Output &quot;    $($_.Name)&quot; }</pre>
+<p>Retrouve le vrai nom avec un joker (<code>*</code>), ou tape le début du nom puis la touche <strong>Tab</strong> :
+PowerShell complète seul. Si rien ne se complète, la commande n'existe pas (encore) chez toi.</p>
+
+<h2>Cause 2 : un script du dossier courant, tapé sans <code>.\</code></h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">Write-Output &#x27;--- 2. Script du dossier courant lancé sans .\&#x27;
+Essayer { bonjour.ps1 }
+Write-Output &#x27;  Correction : PowerShell ne cherche jamais dans le dossier courant, il faut écrire .\&#x27;
+Essayer { .\bonjour.ps1 }</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 2. Script du dossier courant lancé sans .\
+    ERREUR : « bonjour.ps1 » n&#x27;est pas reconnu  (CommandNotFoundException)
+  Correction : PowerShell ne cherche jamais dans le dossier courant, il faut écrire .\
+    bonjour.ps1 a bien été exécuté</pre>
+<p>Microsoft le précise : PowerShell ne lance pas un script du dossier courant sans chemin, par sécurité. Écris
+<code>.\bonjour.ps1</code> (point, barre oblique inverse).</p>
+
+<h2>Cause 3 : un chemin avec des espaces</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">Write-Output &#x27;--- 3. Chemin avec des espaces, sans guillemets&#x27;
+Essayer { .\Mon dossier\rapport.ps1 }
+Write-Output &quot;  Correction : guillemets + opérateur d&#x27;appel &amp;  (sans &amp;, PowerShell afficherait juste le texte)&quot;
+Essayer { &amp; &#x27;.\Mon dossier\rapport.ps1&#x27; }</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 3. Chemin avec des espaces, sans guillemets
+    ERREUR : « .\Mon » n&#x27;est pas reconnu  (CommandNotFoundException)
+  Correction : guillemets + opérateur d&#x27;appel &amp;  (sans &amp;, PowerShell afficherait juste le texte)
+    rapport.ps1 a bien été exécuté</pre>
+<p>Sans guillemets, PowerShell coupe à l'espace et cherche une commande « .\Mon ». Mets le chemin entre guillemets
+<strong>et</strong> ajoute l'opérateur d'appel <code>&amp;</code> devant : sans lui, PowerShell afficherait seulement le texte.</p>
+
+<h2>Cause 4 : une fonction d'un autre script (ou appelée trop tôt)</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">Write-Output &quot;--- 4. Fonction d&#x27;un autre script : lancé normalement, il oublie ses fonctions en se terminant&quot;
+Essayer { .\outils.ps1; Dire-Bonjour }
+Write-Output &#x27;  Correction : le « dot-sourcing » (un point, un espace, puis le script) garde ses fonctions&#x27;
+. .\outils.ps1
+Essayer { Dire-Bonjour }
+Write-Output &quot;  Et une fonction appelée AVANT sa définition dans le même script n&#x27;existe pas encore :&quot;
+Essayer { .\ordre.ps1 }</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 4. Fonction d&#x27;un autre script : lancé normalement, il oublie ses fonctions en se terminant
+    ERREUR : « Dire-Bonjour » n&#x27;est pas reconnu  (CommandNotFoundException)
+  Correction : le « dot-sourcing » (un point, un espace, puis le script) garde ses fonctions
+    Dire-Bonjour fonctionne
+  Et une fonction appelée AVANT sa définition dans le même script n&#x27;existe pas encore :
+    ERREUR : « Dire-Merci » n&#x27;est pas reconnu  (CommandNotFoundException)</pre>
+<p>Un script lancé normalement oublie ses fonctions en se terminant. Le <strong>dot-sourcing</strong>
+(<code>. .\outils.ps1</code> : un point, un espace, puis le script) les garde dans ta session. Et dans un même script,
+PowerShell lit de haut en bas : <strong>définis tes fonctions en haut</strong>, avant de les appeler.</p>
+
+<h2>Cause 5 : la commande d'un module non chargé</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">Write-Output &quot;--- 5. Commande d&#x27;un module qui n&#x27;est pas chargé (dossier hors de `$env:PSModulePath)&quot;
+Essayer { Get-Salutation }
+Write-Output &#x27;  Correction : Import-Module (ou installer le module dans un dossier de $env:PSModulePath)&#x27;
+Import-Module -Name (Join-Path $bac &#x27;MonModule&#x27;)
+Essayer { Get-Salutation }</pre>
+<p>PowerShell charge tout seul les modules rangés dans les dossiers de <code>$env:PSModulePath</code>. Ailleurs, il faut
+<code>Import-Module</code>. Cas fréquent : <code>Get-ADUser</code> demande le module ActiveDirectory (outils RSAT de
+Microsoft), absent d'un PC ordinaire.</p>
+
+<h2>Cause 6 : le programme est installé mais absent du PATH (npm, pip, python, node…)</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">Write-Output &quot;--- 6. Programme installé mais absent du PATH (node, git, python… après une installation)&quot;
+$dossierOutil = Join-Path $bac &#x27;programmes&#x27;
+Write-Output &quot;  Get-Command outil -ErrorAction SilentlyContinue -&gt; $([bool](Get-Command outil -ErrorAction SilentlyContinue))&quot;
+Essayer { outil }
+Write-Output &#x27;  Correction pour cette fenêtre : ajouter le dossier au PATH de la session&#x27;
+$env:Path = $env:Path + &#x27;;&#x27; + $dossierOutil
+Write-Output &quot;  Get-Command outil -ErrorAction SilentlyContinue -&gt; $([bool](Get-Command outil -ErrorAction SilentlyContinue))&quot;
+Essayer { outil }
+Write-Output &#x27;  Après une installation : fermer et rouvrir PowerShell, ou recharger le PATH enregistré :&#x27;
+Write-Output &quot;    `$env:Path = [Environment]::GetEnvironmentVariable(&#x27;Path&#x27;,&#x27;Machine&#x27;) + &#x27;;&#x27; + [Environment]::GetEnvironmentVariable(&#x27;Path&#x27;,&#x27;User&#x27;)&quot;</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 6. Programme installé mais absent du PATH (node, git, python… après une installation)
+  Get-Command outil -ErrorAction SilentlyContinue -&gt; False
+    ERREUR : « outil » n&#x27;est pas reconnu  (CommandNotFoundException)
+  Correction pour cette fenêtre : ajouter le dossier au PATH de la session
+  Get-Command outil -ErrorAction SilentlyContinue -&gt; True
+    outil.cmd : OK (trouve grace au PATH)
+  Après une installation : fermer et rouvrir PowerShell, ou recharger le PATH enregistré :
+    $env:Path = [Environment]::GetEnvironmentVariable(&#x27;Path&#x27;,&#x27;Machine&#x27;) + &#x27;;&#x27; + [Environment]::GetEnvironmentVariable(&#x27;Path&#x27;,&#x27;User&#x27;)</pre>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Fermer et rouvrir PowerShell</h3><p>une fenêtre ouverte <em>avant</em> l'installation garde l'ancien PATH. C'est la cause n°1 de « npm / pip / python n'est pas reconnu » juste après une installation.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Ou recharger le PATH sans fermer</h3><p>avec la ligne affichée à la fin du test (elle relit le PATH enregistré dans Windows).</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Toujours rien ?</h3><p>le dossier du programme n'est pas dans le PATH : réinstalle en cochant l'option « Add to PATH », ou ajoute son dossier dans Paramètres → Système → Informations système → « Paramètres avancés du système » → Variables d'environnement → <strong>Path</strong> → Nouveau.</p>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> Ne remplace jamais toute la valeur du PATH (par exemple avec <code>setx PATH …</code> copié d'un forum) : tu perdrais les dossiers des autres programmes. <strong>Ajoute</strong> une ligne, c'est tout.</div>
+
+<h2>Ce qu'il ne faut pas faire</h2>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Taper des commandes Linux</strong> (<code>sudo</code>, <code>apt</code>, <code>grep</code>…) dans PowerShell : elles n'existent pas sous Windows. Cherche l'équivalent PowerShell (<code>Select-String</code> pour <code>grep</code>).</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Télécharger un « correctif » ou un .exe proposé sur un forum</strong> pour une commande introuvable : installe le programme depuis son site officiel (nodejs.org, python.org, git-scm.com).</div>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://learn.microsoft.com/fr-fr/powershell/module/microsoft.powershell.core/about/about_command_precedence" target="_blank" rel="noopener">Ordre de recherche des commandes (Microsoft Learn)</a> ·
+<a href="https://learn.microsoft.com/fr-fr/powershell/module/microsoft.powershell.core/about/about_scripts" target="_blank" rel="noopener">À propos des scripts (dot-sourcing)</a> ·
+<a href="https://learn.microsoft.com/fr-fr/powershell/module/microsoft.powershell.core/about/about_environment_variables" target="_blank" rel="noopener">Variables d'environnement (PATH)</a></p>
+
+<h2>Questions fréquentes</h2><h3>Pourquoi ça marche dans l&#x27;invite de commandes (cmd) et pas dans PowerShell ?</h3><p>cmd cherche aussi dans le dossier courant ; PowerShell non. Dans PowerShell, ajoute <code>.\</code> devant le nom du fichier.</p><h3>« pip n&#x27;est pas reconnu » mais python marche ?</h3><p>Utilise <code>py -m pip install …</code> (ou <code>python -m pip</code>) : pip est alors lancé par le Python que tu utilises.</p><h3>Comment savoir où se trouve un programme ?</h3><p><code>Get-Command node</code> ou <code>where.exe node</code> affichent son chemin s'il est dans le PATH.</p><h3>C&#x27;est la même chose que « l&#x27;exécution de scripts est désactivée » ?</h3><p>Non : là, le script est trouvé mais bloqué par la stratégie d'exécution. Ici, PowerShell ne trouve rien du tout.</p><h3>Puis-je réutiliser le script ?</h3><p>Oui : il est sous licence MIT.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 19/12/2026 avec Windows PowerShell 5.1 sous Windows 11. Rien n'a été modifié
+sur le PC pendant le test.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/powershell-nest-pas-reconnu-comme-nom.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="powershell-l-execution-de-scripts-est-desactivee-sur-ce-systeme.html">PowerShell : « l&#x27;exécution de scripts est désactivée sur ce système » — la solution sûre (npm, tsc, Activate.ps1)</a></li><li><a href="powershell-renommer-des-fichiers-en-masse-rename-item-avec-apercu.html">PowerShell : renommer des fichiers en masse (Rename-Item), avec aperçu et annulation — code à télécharger</a></li><li><a href="sql-server-les-donnees-de-chaine-ou-binaires-seraient-tronquees.html">SQL Server : « Les données de chaîne ou binaires seraient tronquées » — trouver la colonne et corriger (code à télécharger)</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>
