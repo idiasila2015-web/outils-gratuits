@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python : corriger « TypeError: &#x27;NoneType&#x27; object is not subscriptable » — 6 causes, code à télécharger</title>
+<meta name="description" content="TypeError: &#x27;NoneType&#x27; object is not subscriptable ? Ta variable vaut None. 6 causes (return oublié, liste = liste.sort(), dict.get, re.match, recherche vide) et leur correction. Code testé, gratuit.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/python-corriger-typeerror-nonetype-object-is-not-subscriptable.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Python : corriger « TypeError: &#x27;NoneType&#x27; object is not subscriptable » — 6 causes, code à télécharger">
+<meta property="og:description" content="TypeError: &#x27;NoneType&#x27; object is not subscriptable ? Ta variable vaut None. 6 causes (return oublié, liste = liste.sort(), dict.get, re.match, recherche vide) et leur correction. Code testé, gratuit."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/python-corriger-typeerror-nonetype-object-is-not-subscriptable.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Python : corriger « TypeError: 'NoneType' object is not subscriptable » — 6 causes, code à télécharger", "description": "TypeError: 'NoneType' object is not subscriptable ? Ta variable vaut None. 6 causes (return oublié, liste = liste.sort(), dict.get, re.match, recherche vide) et leur correction. Code testé, gratuit.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Faut-il entourer le code d'un try/except ?", "acceptedAnswer": {"@type": "Answer", "text": "Non, pas pour masquer l'erreur : le programme continuerait avec une donnée absente. Teste is None là où l'absence est normale (recherche, clé facultative) et corrige le code là où elle ne l'est pas (return oublié)."}}, {"@type": "Question", "name": "Pourquoi « is None » et pas « == None » ?", "acceptedAnswer": {"@type": "Answer", "text": "None est un objet unique : is vérifie que c'est bien lui, c'est la forme recommandée."}}, {"@type": "Question", "name": "Je ne vois pas les ^ dans ma trace ?", "acceptedAnswer": {"@type": "Answer", "text": "Ils apparaissent à partir de Python 3.11. Avec une version plus ancienne, coupe la ligne en plusieurs variables pour voir laquelle vaut None."}}, {"@type": "Question", "name": "Et « 'int' object is not subscriptable » ?", "acceptedAnswer": {"@type": "Answer", "text": "Même famille : des crochets après un nombre. Souvent une variable réutilisée (une liste remplacée par un compteur)."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>Python : corriger « TypeError: &#x27;NoneType&#x27; object is not subscriptable » — 6 causes, code à télécharger</h1>
+<div class="liens"><a class="second" href="https://youtu.be/6j9egx52Pqo" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/python/nonetype-not-subscriptable" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Ton script s'arrête sur <code>TypeError: 'NoneType' object is not subscriptable</code>. Traduction : tu as mis des crochets <code>[ ]</code> après une variable qui vaut <code>None</code>, comme <code>None[0]</code> ou <code>None['nom']</code>. Les crochets ne sont pas le problème : il faut trouver <strong>pourquoi la variable vaut None</strong>. Voici les 6 causes les plus fréquentes, reproduites puis corrigées dans un exemple à télécharger.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 10 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p><p><strong>Matériel :</strong></p><ul><li>Python 3.10 ou plus récent</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/python/nonetype-not-subscriptable" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/6j9egx52Pqo" title="Python : corriger « TypeError: &#x27;NoneType&#x27; object is not subscriptable » — 6 causes, code à télécharger" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+
+<h2>La méthode en 3 étapes</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Lire la ligne indiquée</h3><p>la dernière ligne <code>File "…", line N</code> de la trace donne le fichier et le numéro. Depuis Python 3.11, des <code>^</code> soulignent l'expression exacte (<a href="https://docs.python.org/fr/3/whatsnew/3.11.html" target="_blank" rel="noopener">nouveautés de Python 3.11</a>).</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Afficher la variable juste avant</h3><p><code>print(repr(x))</code> : si tu vois <code>None</code>, remonte à la ligne où <code>x</code> reçoit sa valeur.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Corriger la source</h3><p>return oublié, méthode qui renvoie None, recherche qui n'a rien trouvé : voir les causes ci-dessous.</p>
+
+<h2>1. Lancer l'exemple</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Télécharger et décompresser le ZIP</h3><p>puis ouvrir le dossier <code>python\nonetype-not-subscriptable</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Double-cliquer sur lancer.bat</h3><p>sous Linux ou macOS : <code>sh lancer.sh</code>. Aucune bibliothèque à installer.</p>
+
+<h2>2. L'erreur et la ligne soulignée</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">titre(&quot;1. L&#x27;erreur : des crochets après None&quot;)
+panier = None                      # par exemple le résultat d&#x27;une fonction qui n&#x27;a rien trouvé
+try:
+    premier = panier[0]
+except TypeError as exc:
+    erreur_courte(exc)
+    # La trace complète montre la ligne ; depuis Python 3.11 elle souligne aussi l&#x27;expression avec des ^.
+    lignes = traceback.format_exception(exc)[-3:]
+    for ligne in &quot;&quot;.join(lignes).splitlines():
+        if ligne.strip().startswith((&quot;premier&quot;, &quot;~&quot;, &quot;^&quot;)):
+            print(&quot;   &quot; + ligne.strip())
+print(&quot;-&gt; « subscriptable » = qu&#x27;on peut indexer avec [ ]. None ne l&#x27;est pas.&quot;)
+print(&quot;-&gt; Le problème n&#x27;est PAS les crochets : c&#x27;est que la variable vaut None. Cherchez d&#x27;où elle vient.&quot;)</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 1. L&#x27;erreur : des crochets après None
+TypeError: &#x27;NoneType&#x27; object is not subscriptable
+   premier = panier[0]
+   ~~~~~~^^^
+-&gt; « subscriptable » = qu&#x27;on peut indexer avec [ ]. None ne l&#x27;est pas.
+-&gt; Le problème n&#x27;est PAS les crochets : c&#x27;est que la variable vaut None. Cherchez d&#x27;où elle vient.</pre>
+<p>« Subscriptable » veut dire « qu'on peut indexer avec des crochets » : une liste, un dictionnaire, une chaîne, un tuple.
+<code>None</code> représente l'absence de valeur : il n'a ni case 0 ni clé « nom ».</p>
+
+<h2>3. Cause n° 1 : une fonction qui oublie le return</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">titre(&quot;2. Une fonction qui oublie le return&quot;)
+CLIENTS = {&quot;C01&quot;: {&quot;nom&quot;: &quot;Amine Exemple&quot;, &quot;ville&quot;: &quot;Lyon&quot;},
+           &quot;C02&quot;: {&quot;nom&quot;: &quot;Sara Fictive&quot;, &quot;ville&quot;: &quot;Tunis&quot;}}
+
+
+def trouver_client_oubli(code):
+    client = CLIENTS.get(code)
+    print(f&quot;   client trouvé : {client[&#x27;nom&#x27;]}&quot;)
+    # ... et pas de return : Python renvoie None automatiquement
+
+
+try:
+    c = trouver_client_oubli(&quot;C01&quot;)
+    print(&quot;   ville :&quot;, c[&quot;ville&quot;])
+except TypeError as exc:
+    print(&quot;   &quot;, end=&quot;&quot;)
+    erreur_courte(exc)
+
+
+def trouver_client(code):
+    return CLIENTS.get(code)          # correction : on RENVOIE le résultat
+
+
+c = trouver_client(&quot;C01&quot;)
+print(&quot;Corrigé : ville =&quot;, c[&quot;ville&quot;])</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 2. Une fonction qui oublie le return
+   client trouvé : Amine Exemple
+   TypeError: &#x27;NoneType&#x27; object is not subscriptable
+Corrigé : ville = Lyon</pre>
+<p>Une fonction qui se termine sans <code>return</code> renvoie <code>None</code>
+(<a href="https://docs.python.org/fr/3/tutorial/controlflow.html#defining-functions" target="_blank" rel="noopener">tutoriel officiel, « Définir des fonctions »</a>). Afficher un résultat avec <code>print</code>
+ne le renvoie pas : c'est l'erreur la plus fréquente chez les débutants.</p>
+
+<h2>4. Cause n° 2 : liste = liste.sort()</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">titre(&quot;3. liste = liste.sort() : sort() renvoie None&quot;)
+notes = [12, 8, 15, 10]
+try:
+    notes = notes.sort()           # ERREUR : notes vaut maintenant None
+    print(notes[0])
+except TypeError as exc:
+    erreur_courte(exc)
+
+notes = [12, 8, 15, 10]
+notes.sort()                       # correction 1 : sort() modifie la liste, sans « = »
+print(&quot;Corrigé (sort sans =)  :&quot;, notes, &quot;-&gt; plus petite note :&quot;, notes[0])
+notes = [12, 8, 15, 10]
+triees = sorted(notes)             # correction 2 : sorted() renvoie une NOUVELLE liste
+print(&quot;Corrigé (sorted)       :&quot;, triees, &quot;-&gt; plus petite note :&quot;, triees[0])
+print(&quot;-&gt; Même piège avec append(), reverse(), insert(), update(), random.shuffle() : ils renvoient None.&quot;)</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 3. liste = liste.sort() : sort() renvoie None
+TypeError: &#x27;NoneType&#x27; object is not subscriptable
+Corrigé (sort sans =)  : [8, 10, 12, 15] -&gt; plus petite note : 8
+Corrigé (sorted)       : [8, 10, 12, 15] -&gt; plus petite note : 8
+-&gt; Même piège avec append(), reverse(), insert(), update(), random.shuffle() : ils renvoient None.</pre>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>sort() trie la liste sur place et ne la renvoie pas</strong> (<a href="https://docs.python.org/fr/3/library/stdtypes.html#list.sort" target="_blank" rel="noopener">list.sort</a>) : <code>notes = notes.sort()</code> remplace ta liste par <code>None</code>. Écris <code>notes.sort()</code> seul, ou <code>triees = sorted(notes)</code> pour garder l'original (<a href="https://docs.python.org/fr/3/howto/sorting.html" target="_blank" rel="noopener">guide du tri</a>).</div>
+
+<h2>5. Cause n° 3 : dict.get() sans valeur par défaut</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">titre(&quot;4. dict.get() renvoie None si la clé n&#x27;existe pas&quot;)
+config = {&quot;application&quot;: {&quot;nom&quot;: &quot;Démo&quot;, &quot;version&quot;: &quot;1.0&quot;}}
+try:
+    hote = config.get(&quot;base&quot;)[&quot;hote&quot;]       # la clé « base » n&#x27;existe pas -&gt; None[&quot;hote&quot;]
+except TypeError as exc:
+    erreur_courte(exc)
+
+hote = config.get(&quot;base&quot;, {}).get(&quot;hote&quot;, &quot;localhost&quot;)   # correction : valeur par défaut
+print(&quot;Corrigé (valeur par défaut) : hote =&quot;, hote)
+base = config.get(&quot;base&quot;)
+if base is None:                                            # ou : on teste et on prévient clairement
+    print(&quot;Corrigé (test is None)      : la section « base » manque dans la configuration&quot;)</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 4. dict.get() renvoie None si la clé n&#x27;existe pas
+TypeError: &#x27;NoneType&#x27; object is not subscriptable
+Corrigé (valeur par défaut) : hote = localhost
+Corrigé (test is None)      : la section « base » manque dans la configuration</pre>
+<p><code>dict.get(cle)</code> renvoie <code>None</code> quand la clé n'existe pas (<a href="https://docs.python.org/fr/3/library/stdtypes.html#dict.get" target="_blank" rel="noopener">dict.get</a>) — c'est
+justement fait pour ne pas lever d'erreur. Donne une valeur par défaut, <code>get("base", {})</code>, ou teste
+<code>if base is None</code>. Même chose pour un fichier JSON ou une réponse d'API où une section manque.</p>
+
+<h2>6. Cause n° 4 : re.match() qui ne trouve rien</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">titre(&quot;5. re.match() renvoie None si le motif n&#x27;est pas trouvé&quot;)
+texte = &quot;Code postal : 69001&quot;
+try:
+    m = re.match(r&quot;\d{5}&quot;, texte)       # match() cherche AU DÉBUT du texte : il ne trouve rien
+    print(m[0])
+except TypeError as exc:
+    erreur_courte(exc)
+
+m = re.search(r&quot;\d{5}&quot;, texte)          # correction : search() cherche partout...
+if m is not None:                       # ... et on teste toujours le résultat
+    print(&quot;Corrigé (search + test) : code postal =&quot;, m[0])</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 5. re.match() renvoie None si le motif n&#x27;est pas trouvé
+TypeError: &#x27;NoneType&#x27; object is not subscriptable
+Corrigé (search + test) : code postal = 69001</pre>
+<p><code>re.match()</code> ne cherche qu'<strong>au début</strong> du texte et renvoie <code>None</code> s'il ne trouve
+pas le motif (<a href="https://docs.python.org/fr/3/library/re.html#re.match" target="_blank" rel="noopener">module re</a>). Utilise <code>re.search()</code> pour chercher partout, et teste toujours le
+résultat avant d'écrire <code>m[0]</code> ou <code>m.group(1)</code>.</p>
+
+<h2>7. Cause n° 5 : une recherche qui ne trouve rien</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">titre(&quot;6. Une recherche qui ne trouve rien&quot;)
+PRODUITS = [{&quot;ref&quot;: &quot;P10&quot;, &quot;nom&quot;: &quot;Clavier&quot;, &quot;prix&quot;: 25.0},
+            {&quot;ref&quot;: &quot;P20&quot;, &quot;nom&quot;: &quot;Souris&quot;, &quot;prix&quot;: 12.5}]
+
+
+def chercher_produit(ref):
+    for p in PRODUITS:
+        if p[&quot;ref&quot;] == ref:
+            return p
+    return None                         # rien trouvé (c&#x27;est aussi ce que fait find() de BeautifulSoup)
+
+
+for ref in [&quot;P20&quot;, &quot;P99&quot;]:
+    try:
+        print(f&quot;   {ref} : prix = {chercher_produit(ref)[&#x27;prix&#x27;]}&quot;)
+    except TypeError as exc:
+        print(f&quot;   {ref} : &quot;, end=&quot;&quot;)
+        erreur_courte(exc)
+
+for ref in [&quot;P20&quot;, &quot;P99&quot;]:              # correction : tester avant d&#x27;utiliser
+    produit = chercher_produit(ref)
+    if produit is None:
+        print(f&quot;Corrigé : {ref} introuvable, on continue sans planter&quot;)
+    else:
+        print(f&quot;Corrigé : {ref} -&gt; {produit[&#x27;nom&#x27;]} à {produit[&#x27;prix&#x27;]} €&quot;)</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 6. Une recherche qui ne trouve rien
+   P20 : prix = 12.5
+   P99 : TypeError: &#x27;NoneType&#x27; object is not subscriptable
+Corrigé : P20 -&gt; Souris à 12.5 €
+Corrigé : P99 introuvable, on continue sans planter</pre>
+<div style="background:#e8f5e9;border-left:4px solid #2e7d32;padding:10px 14px;margin:14px 0;color:#222"><strong>💡 Astuce :</strong> <strong>Web scraping :</strong> <code>soup.find("a")</code> de BeautifulSoup renvoie <code>None</code> quand la balise n'existe pas sur la page. <code>soup.find("a")["href"]</code> plante alors avec ce message : teste <code>if lien is not None</code> avant. Même logique pour une ligne de base de données (<code>fetchone()</code> renvoie <code>None</code> s'il n'y a pas de résultat).</div>
+
+<h2>8. Les erreurs cousines</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">titre(&quot;7. Les cousines : même cause (une valeur None), même correction&quot;)
+rien = None
+essais = [(&quot;rien[0]&quot;, lambda: rien[0]),
+          (&quot;rien.upper()&quot;, lambda: rien.upper()),
+          (&quot;for x in rien&quot;, lambda: [x for x in rien]),
+          (&quot;len(rien)&quot;, lambda: len(rien))]
+for code, essai in essais:
+    try:
+        essai()
+    except (TypeError, AttributeError) as exc:
+        print(f&quot;   {code:&lt;15} -&gt; {type(exc).__name__}: {exc}&quot;)
+print(&quot;-&gt; Toujours : afficher la variable (print(repr(x))) juste avant la ligne, remonter à l&#x27;endroit&quot;)
+print(&quot;   où elle reçoit None, puis corriger (return oublié, valeur par défaut, test « is None »).&quot;)</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 7. Les cousines : même cause (une valeur None), même correction
+   rien[0]         -&gt; TypeError: &#x27;NoneType&#x27; object is not subscriptable
+   rien.upper()    -&gt; AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;upper&#x27;
+   for x in rien   -&gt; TypeError: &#x27;NoneType&#x27; object is not iterable
+   len(rien)       -&gt; TypeError: object of type &#x27;NoneType&#x27; has no len()
+-&gt; Toujours : afficher la variable (print(repr(x))) juste avant la ligne, remonter à l&#x27;endroit
+   où elle reçoit None, puis corriger (return oublié, valeur par défaut, test « is None »).</pre>
+<p><code>'NoneType' object has no attribute</code>, <code>is not iterable</code>, <code>has no len()</code> : même cause,
+même méthode. Une variable vaut <code>None</code> là où tu attendais autre chose.</p>
+
+<h2>Le résultat complet</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 1. L&#x27;erreur : des crochets après None
+TypeError: &#x27;NoneType&#x27; object is not subscriptable
+   premier = panier[0]
+   ~~~~~~^^^
+-&gt; « subscriptable » = qu&#x27;on peut indexer avec [ ]. None ne l&#x27;est pas.
+-&gt; Le problème n&#x27;est PAS les crochets : c&#x27;est que la variable vaut None. Cherchez d&#x27;où elle vient.
+
+--- 2. Une fonction qui oublie le return
+   client trouvé : Amine Exemple
+   TypeError: &#x27;NoneType&#x27; object is not subscriptable
+Corrigé : ville = Lyon
+
+--- 3. liste = liste.sort() : sort() renvoie None
+TypeError: &#x27;NoneType&#x27; object is not subscriptable
+Corrigé (sort sans =)  : [8, 10, 12, 15] -&gt; plus petite note : 8
+Corrigé (sorted)       : [8, 10, 12, 15] -&gt; plus petite note : 8
+-&gt; Même piège avec append(), reverse(), insert(), update(), random.shuffle() : ils renvoient None.
+
+--- 4. dict.get() renvoie None si la clé n&#x27;existe pas
+TypeError: &#x27;NoneType&#x27; object is not subscriptable
+Corrigé (valeur par défaut) : hote = localhost
+Corrigé (test is None)      : la section « base » manque dans la configuration
+
+--- 5. re.match() renvoie None si le motif n&#x27;est pas trouvé
+TypeError: &#x27;NoneType&#x27; object is not subscriptable
+Corrigé (search + test) : code postal = 69001
+
+--- 6. Une recherche qui ne trouve rien
+   P20 : prix = 12.5
+   P99 : TypeError: &#x27;NoneType&#x27; object is not subscriptable
+Corrigé : P20 -&gt; Souris à 12.5 €
+Corrigé : P99 introuvable, on continue sans planter
+
+--- 7. Les cousines : même cause (une valeur None), même correction
+   rien[0]         -&gt; TypeError: &#x27;NoneType&#x27; object is not subscriptable
+   rien.upper()    -&gt; AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;upper&#x27;
+   for x in rien   -&gt; TypeError: &#x27;NoneType&#x27; object is not iterable
+   len(rien)       -&gt; TypeError: object of type &#x27;NoneType&#x27; has no len()
+-&gt; Toujours : afficher la variable (print(repr(x))) juste avant la ligne, remonter à l&#x27;endroit
+   où elle reçoit None, puis corriger (return oublié, valeur par défaut, test « is None »).</pre>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://docs.python.org/fr/3/tutorial/controlflow.html#defining-functions" target="_blank" rel="noopener">Définir des fonctions</a> · <a href="https://docs.python.org/fr/3/library/stdtypes.html#list.sort" target="_blank" rel="noopener">list.sort</a> · <a href="https://docs.python.org/fr/3/howto/sorting.html" target="_blank" rel="noopener">Guide du tri</a> ·
+<a href="https://docs.python.org/fr/3/library/stdtypes.html#dict.get" target="_blank" rel="noopener">dict.get</a> · <a href="https://docs.python.org/fr/3/library/re.html#re.match" target="_blank" rel="noopener">re.match</a> · <a href="https://docs.python.org/fr/3/whatsnew/3.11.html" target="_blank" rel="noopener">Nouveautés de Python 3.11</a></p>
+
+<h2>Questions fréquentes</h2><h3>Faut-il entourer le code d&#x27;un try/except ?</h3><p>Non, pas pour masquer l'erreur : le programme continuerait avec une donnée absente. Teste <code>is None</code> là où l'absence est normale (recherche, clé facultative) et corrige le code là où elle ne l'est pas (return oublié).</p><h3>Pourquoi « is None » et pas « == None » ?</h3><p><code>None</code> est un objet unique : <code>is</code> vérifie que c'est bien lui, c'est la forme recommandée.</p><h3>Je ne vois pas les ^ dans ma trace ?</h3><p>Ils apparaissent à partir de Python 3.11. Avec une version plus ancienne, coupe la ligne en plusieurs variables pour voir laquelle vaut None.</p><h3>Et « &#x27;int&#x27; object is not subscriptable » ?</h3><p>Même famille : des crochets après un nombre. Souvent une variable réutilisée (une liste remplacée par un compteur).</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 20/12/2026 avec Python 3.14 sous Windows 11.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/python-corriger-typeerror-nonetype.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</a></li><li><a href="python-corriger-modulenotfounderror-no-module-named-et-pip-n-est-pas.html">Python : corriger « ModuleNotFoundError: No module named » et « &#x27;pip&#x27; n&#x27;est pas reconnu » — code à télécharger</a></li><li><a href="python-corriger-unicodedecodeerror-utf-8-codec-can-t-decode-byte.html">Python : corriger UnicodeDecodeError (&#x27;utf-8&#x27; codec can&#x27;t decode byte) en lisant un CSV — code à télécharger</a></li><li><a href="sql-server-les-donnees-de-chaine-ou-binaires-seraient-tronquees.html">SQL Server : « Les données de chaîne ou binaires seraient tronquées » — trouver la colonne et corriger (code à télécharger)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>
