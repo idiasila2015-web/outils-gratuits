@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java : Scanner « saute » le nextLine() après nextInt() — pourquoi et 2 solutions (code à télécharger)</title>
+<meta name="description" content="Java : nextLine() renvoie une chaîne vide après nextInt() ? La touche Entrée reste dans le tampon. 2 solutions, InputMismatchException, virgule de nextDouble(), « No line found ». Code testé, gratuit.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/java-scanner-saute-le-nextline-apres-nextint.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Java : Scanner « saute » le nextLine() après nextInt() — pourquoi et 2 solutions (code à télécharger)">
+<meta property="og:description" content="Java : nextLine() renvoie une chaîne vide après nextInt() ? La touche Entrée reste dans le tampon. 2 solutions, InputMismatchException, virgule de nextDouble(), « No line found ». Code testé, gratuit."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/java-scanner-saute-le-nextline-apres-nextint.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Java : Scanner « saute » le nextLine() après nextInt() — pourquoi et 2 solutions (code à télécharger)", "description": "Java : nextLine() renvoie une chaîne vide après nextInt() ? La touche Entrée reste dans le tampon. 2 solutions, InputMismatchException, virgule de nextDouble(), « No line found ». Code testé, gratuit.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Le problème existe-t-il avec next() aussi ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : next(), nextInt(), nextDouble(), nextBoolean()… laissent tous la fin de ligne. Seul nextLine() la consomme."}}, {"@type": "Question", "name": "Faut-il utiliser BufferedReader à la place ?", "acceptedAnswer": {"@type": "Answer", "text": "C'est possible (readLine() lit toujours une ligne entière), mais la solution 2 donne le même résultat avec Scanner."}}, {"@type": "Question", "name": "Pourquoi mon programme marche dans l'IDE et pas chez un ami ?", "acceptedAnswer": {"@type": "Answer", "text": "Souvent la virgule décimale : la langue de son système n'est pas la même. Voir la partie 7."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>Java : Scanner « saute » le nextLine() après nextInt() — pourquoi et 2 solutions (code à télécharger)</h1>
+<div class="liens"><a class="second" href="https://youtu.be/TQg7PM1K1Ic" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/java/scanner-nextline-saute" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Ton programme demande l'âge, puis le nom… et ne te laisse pas taper le nom : <code>nextLine()</code> renvoie une chaîne vide juste après <code>nextInt()</code>. Ce n'est pas un bug de Java : la touche <strong>Entrée</strong> est restée dans le tampon du <code>Scanner</code>. Voici pourquoi, les 2 bonnes solutions, et les 3 autres pièges de la saisie au clavier, dans un exemple à télécharger.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 10 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p><p><strong>Matériel :</strong></p><ul><li>Java (JDK) 11 ou plus récent</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/java/scanner-nextline-saute" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/TQg7PM1K1Ic" title="Java : Scanner « saute » le nextLine() après nextInt() — pourquoi et 2 solutions (code à télécharger)" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+
+<h2>1. Lancer l'exemple</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Installer un JDK si besoin</h3><p>par exemple le JDK gratuit d'<a href="https://adoptium.net/" target="_blank" rel="noopener">Adoptium (Eclipse Temurin)</a>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Télécharger et décompresser le ZIP</h3><p>puis ouvrir le dossier <code>java\scanner-nextline-saute</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Double-cliquer sur lancer.bat</h3><p>sous Linux ou macOS : <code>sh lancer.sh</code>. Pour taper vous-même : <code>lancer.bat clavier</code>.</p>
+<p>Pour que le résultat soit toujours le même, l'exemple simule le clavier avec un texte où <code>\n</code> représente
+la touche Entrée. Le comportement est exactement celui de <code>new Scanner(System.in)</code>.</p>
+
+<h2>2. Le piège : le nom est « sauté »</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void piege() {
+    titre(&quot;1. Le piège : nextInt() puis nextLine()&quot;);
+    Scanner sc = clavier(&quot;25\nSara Benali\n&quot;);     // l&#x27;utilisateur tape 25 [Entrée] puis Sara Benali [Entrée]
+
+    System.out.print(&quot;Âge ? &quot;);
+    int age = sc.nextInt();                          // lit 25... mais laisse le [Entrée] dans le tampon
+    System.out.println(age);
+    System.out.print(&quot;Nom ? &quot;);
+    String nom = sc.nextLine();                      // lit tout de suite la fin de ligne : texte vide !
+    System.out.println(montre(nom));
+    System.out.println(&quot;Résultat : âge = &quot; + age + &quot;, nom = &quot; + montre(nom) + &quot;  &lt;- le nom a été « sauté »&quot;);
+}</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 1. Le piège : nextInt() puis nextLine()
+Âge ? 25
+Nom ? &quot;&quot;
+Résultat : âge = 25, nom = &quot;&quot;  &lt;- le nom a été « sauté »</pre>
+
+<h2>3. Pourquoi : nextInt() ne lit pas la touche Entrée</h2>
+<svg viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Le tampon du Scanner après nextInt()" style="max-width:100%;height:auto;font-family:Consolas,monospace">
+<rect x="0" y="0" width="720" height="210" rx="10" fill="#0b1d42"/>
+<text x="20" y="34" fill="#e8eefc" font-size="15">Ce que l'utilisateur a tapé :</text>
+<rect x="20" y="50" width="60" height="44" rx="6" fill="#2e7d32"/><text x="34" y="78" fill="#fff" font-size="18">2</text>
+<rect x="84" y="50" width="60" height="44" rx="6" fill="#2e7d32"/><text x="98" y="78" fill="#fff" font-size="18">5</text>
+<rect x="148" y="50" width="110" height="44" rx="6" fill="#c62828"/><text x="158" y="78" fill="#fff" font-size="16">Entrée</text>
+<rect x="262" y="50" width="330" height="44" rx="6" fill="#1565c0"/><text x="278" y="78" fill="#fff" font-size="16">Sara Benali</text>
+<rect x="596" y="50" width="110" height="44" rx="6" fill="#455a64"/><text x="606" y="78" fill="#fff" font-size="16">Entrée</text>
+<path d="M20 110 H144" stroke="#9fe3b0" stroke-width="3"/><text x="20" y="134" fill="#9fe3b0" font-size="14">nextInt() → 25</text>
+<path d="M148 150 H258" stroke="#ffb4b4" stroke-width="3"/><text x="150" y="174" fill="#ffb4b4" font-size="14">nextLine() → "" (vide !)</text>
+<text x="20" y="200" fill="#e8eefc" font-size="13">nextInt() s'arrête après le nombre : la touche Entrée reste pour le nextLine() suivant.</text>
+</svg>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void pourquoi() {
+    titre(&quot;2. Pourquoi : nextInt() ne lit pas la touche Entrée&quot;);
+    Scanner sc = clavier(&quot;25\nSara Benali\n&quot;);
+    int age = sc.nextInt();
+    System.out.println(&quot;nextInt()  a lu   : &quot; + age);
+    System.out.println(&quot;nextLine() lit    : &quot; + montre(sc.nextLine()) + &quot;  (ce qui restait après 25 sur la ligne)&quot;);
+    System.out.println(&quot;nextLine() suivant: &quot; + montre(sc.nextLine()));
+    // nextInt(), nextDouble(), next()... s&#x27;arrêtent juste après le nombre ou le mot.
+    // nextLine() lit jusqu&#x27;à la fin de la ligne et « mange » le [Entrée].
+}</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 2. Pourquoi : nextInt() ne lit pas la touche Entrée
+nextInt()  a lu   : 25
+nextLine() lit    : &quot;&quot;  (ce qui restait après 25 sur la ligne)
+nextLine() suivant: &quot;Sara Benali&quot;</pre>
+<p><code>nextInt()</code>, <code>nextDouble()</code> et <code>next()</code> s'arrêtent juste après le nombre ou le mot.
+<code>nextLine()</code>, lui, renvoie <strong>le reste de la ligne courante</strong> et consomme la fin de ligne
+(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Scanner.html" target="_blank" rel="noopener">Javadoc de Scanner</a>). Juste après <code>25</code>, le reste de la ligne est vide : il renvoie
+<code>""</code>.</p>
+
+<h2>4. Solution 1 : un nextLine() en plus</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void solutionNextLineEnPlus() {
+    titre(&quot;3. Solution 1 : un nextLine() en plus après nextInt()&quot;);
+    Scanner sc = clavier(&quot;25\nSara Benali\n&quot;);
+    int age = sc.nextInt();
+    sc.nextLine();                                   // vide le reste de la ligne (le [Entrée])
+    String nom = sc.nextLine();
+    System.out.println(&quot;âge = &quot; + age + &quot;, nom = &quot; + montre(nom));
+}</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 3. Solution 1 : un nextLine() en plus après nextInt()
+âge = 25, nom = &quot;Sara Benali&quot;</pre>
+<p>Le <code>sc.nextLine();</code> dont on ignore le résultat vide la fin de ligne. Simple, mais il faut y penser après
+<em>chaque</em> <code>nextInt()</code> ou <code>nextDouble()</code>.</p>
+
+<h2>5. Solution 2 (recommandée) : tout lire avec nextLine()</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void solutionToutEnNextLine() {
+    titre(&quot;4. Solution 2 (recommandée) : tout lire avec nextLine(), puis convertir&quot;);
+    Scanner sc = clavier(&quot; 25 \nSara Benali\n&quot;);
+    int age = Integer.parseInt(sc.nextLine().trim()); // trim() enlève les espaces tapés en trop
+    String nom = sc.nextLine();
+    System.out.println(&quot;âge = &quot; + age + &quot;, nom = &quot; + montre(nom));
+    // Une seule règle à retenir : une saisie = une ligne = un nextLine().
+}</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 4. Solution 2 (recommandée) : tout lire avec nextLine(), puis convertir
+âge = 25, nom = &quot;Sara Benali&quot;</pre>
+<div style="background:#e8f5e9;border-left:4px solid #2e7d32;padding:10px 14px;margin:14px 0;color:#222"><strong>💡 Astuce :</strong> <strong>Une saisie = une ligne = un nextLine().</strong> On convertit ensuite avec <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html#parseInt(java.lang.String)" target="_blank" rel="noopener">Integer.parseInt</a> (ou <code>Double.parseDouble</code>). Plus de tampon à vider, et <code>trim()</code> pardonne les espaces tapés en trop.</div>
+
+<h2>6. Saisie invalide : InputMismatchException et boucle infinie</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void saisieInvalide() {
+    titre(&quot;5. Saisie invalide : InputMismatchException et boucle infinie&quot;);
+    Scanner sc = clavier(&quot;douze\n12\n&quot;);
+    try {
+        sc.nextInt();
+    } catch (InputMismatchException e) {
+        System.out.println(&quot;nextInt() sur \&quot;douze\&quot; : InputMismatchException&quot;);
+    }
+    // Piège : le mot &quot;douze&quot; est TOUJOURS dans le tampon. Un while + nextInt() qui ne le retire pas
+    // retombe sur lui à chaque tour : boucle infinie.
+    System.out.println(&quot;encore dans le tampon : &quot; + montre(sc.nextLine()));
+
+    // Bonne boucle : on lit la ligne, on vérifie, on redemande.
+    Scanner sc2 = clavier(&quot;douze\n\n12\n&quot;);
+    int quantite = 0;
+    boolean ok = false;
+    while (!ok) {
+        System.out.print(&quot;Quantité ? &quot;);
+        String ligne = sc2.nextLine().trim();
+        System.out.println(montre(ligne));
+        try {
+            quantite = Integer.parseInt(ligne);
+            ok = true;
+        } catch (NumberFormatException e) {
+            System.out.println(&quot;  -&gt; ce n&#x27;est pas un nombre entier, recommencez&quot;);
+        }
+    }
+    System.out.println(&quot;quantité = &quot; + quantite);
+    // Variante sans exception : if (sc.hasNextInt()) { n = sc.nextInt(); } else { sc.next(); }
+}</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 5. Saisie invalide : InputMismatchException et boucle infinie
+nextInt() sur &quot;douze&quot; : InputMismatchException
+encore dans le tampon : &quot;douze&quot;
+Quantité ? &quot;douze&quot;
+  -&gt; ce n&#x27;est pas un nombre entier, recommencez
+Quantité ? &quot;&quot;
+  -&gt; ce n&#x27;est pas un nombre entier, recommencez
+Quantité ? &quot;12&quot;
+quantité = 12</pre>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> Quand <code>nextInt()</code> lève <code>InputMismatchException</code>, le mot invalide <strong>reste dans le tampon</strong>. Une boucle qui rappelle <code>nextInt()</code> sans le retirer retombe dessus à chaque tour : boucle infinie. Lis la ligne, puis convertis-la dans un <code>try</code>, ou retire le mot avec <code>sc.next()</code>.</div>
+
+<h2>7. Nombres à virgule : nextDouble() dépend de la langue du PC</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void virguleDecimale() {
+    titre(&quot;6. Nombres à virgule : nextDouble() dépend de la langue&quot;);
+    Scanner fr = clavier(&quot;12,5\n12.5\n&quot;).useLocale(Locale.FRANCE);
+    System.out.println(&quot;Locale.FRANCE, \&quot;12,5\&quot; : &quot; + fr.nextDouble());
+    try {
+        fr.nextDouble();
+    } catch (InputMismatchException e) {
+        System.out.println(&quot;Locale.FRANCE, \&quot;12.5\&quot; : InputMismatchException&quot;);
+    }
+    Scanner us = clavier(&quot;12.5\n&quot;).useLocale(Locale.ROOT);
+    System.out.println(&quot;Locale.ROOT,   \&quot;12.5\&quot; : &quot; + us.nextDouble());
+    // Sans useLocale, Scanner suit la langue du PC : un programme qui marche chez vous
+    // peut refuser &quot;12.5&quot; sur un Windows français. Accepter les deux :
+    String saisie = &quot;12,5&quot;;
+    double prix = Double.parseDouble(saisie.trim().replace(&#x27;,&#x27;, &#x27;.&#x27;));
+    System.out.println(&quot;replace(&#x27;,&#x27;, &#x27;.&#x27;)      : &quot; + prix);
+}</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 6. Nombres à virgule : nextDouble() dépend de la langue
+Locale.FRANCE, &quot;12,5&quot; : 12.5
+Locale.FRANCE, &quot;12.5&quot; : InputMismatchException
+Locale.ROOT,   &quot;12.5&quot; : 12.5
+replace(&#x27;,&#x27;, &#x27;.&#x27;)      : 12.5</pre>
+<p>Le <code>Scanner</code> lit les nombres selon sa langue (locale), par défaut celle du système : sur un Windows en
+français, <code>nextDouble()</code> attend <code>12,5</code> et refuse <code>12.5</code>. Fixe la langue avec
+<code>useLocale(...)</code>, ou lis la ligne et remplace la virgule par un point avant <code>Double.parseDouble</code>.</p>
+
+<h2>8. Un seul Scanner pour tout le programme</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">static void unSeulScanner() {
+    titre(&quot;7. Un seul Scanner pour tout le programme&quot;);
+    InputStream entree = flux(&quot;Sara\nTunis\n&quot;);      // joue le rôle de System.in
+    Scanner premier = new Scanner(entree);
+    System.out.println(&quot;1er Scanner lit : &quot; + montre(premier.nextLine()));
+    Scanner second = new Scanner(entree);             // erreur fréquente : un Scanner par méthode
+    try {
+        System.out.println(&quot;2e Scanner lit  : &quot; + montre(second.nextLine()));
+    } catch (NoSuchElementException e) {
+        System.out.println(&quot;2e Scanner      : NoSuchElementException (No line found)&quot;);
+    }
+    System.out.println(&quot;1er Scanner lit : &quot; + montre(premier.nextLine()) + &quot;  (il avait déjà tout mis en mémoire)&quot;);
+    // Le 1er Scanner a lu d&#x27;avance tout ce qui était disponible. Avec System.in, fermer un Scanner
+    // (close) ferme aussi System.in : plus aucun Scanner ne pourra lire. Créez-en un seul, gardez-le.
+}</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 7. Un seul Scanner pour tout le programme
+1er Scanner lit : &quot;Sara&quot;
+2e Scanner      : NoSuchElementException (No line found)
+1er Scanner lit : &quot;Tunis&quot;  (il avait déjà tout mis en mémoire)</pre>
+<p>Un <code>Scanner</code> lit d'avance tout ce qui est disponible : un deuxième <code>Scanner</code> sur la même entrée
+peut ne rien trouver (<code>NoSuchElementException: No line found</code>). Et <code>close()</code> ferme aussi la source :
+fermer un <code>Scanner</code> sur <code>System.in</code> empêche toute lecture ensuite. Crée un seul
+<code>Scanner</code> (par exemple un champ <code>static</code>) et garde-le jusqu'à la fin.</p>
+
+<h2>Le résultat complet</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">--- 1. Le piège : nextInt() puis nextLine()
+Âge ? 25
+Nom ? &quot;&quot;
+Résultat : âge = 25, nom = &quot;&quot;  &lt;- le nom a été « sauté »
+--- 2. Pourquoi : nextInt() ne lit pas la touche Entrée
+nextInt()  a lu   : 25
+nextLine() lit    : &quot;&quot;  (ce qui restait après 25 sur la ligne)
+nextLine() suivant: &quot;Sara Benali&quot;
+--- 3. Solution 1 : un nextLine() en plus après nextInt()
+âge = 25, nom = &quot;Sara Benali&quot;
+--- 4. Solution 2 (recommandée) : tout lire avec nextLine(), puis convertir
+âge = 25, nom = &quot;Sara Benali&quot;
+--- 5. Saisie invalide : InputMismatchException et boucle infinie
+nextInt() sur &quot;douze&quot; : InputMismatchException
+encore dans le tampon : &quot;douze&quot;
+Quantité ? &quot;douze&quot;
+  -&gt; ce n&#x27;est pas un nombre entier, recommencez
+Quantité ? &quot;&quot;
+  -&gt; ce n&#x27;est pas un nombre entier, recommencez
+Quantité ? &quot;12&quot;
+quantité = 12
+--- 6. Nombres à virgule : nextDouble() dépend de la langue
+Locale.FRANCE, &quot;12,5&quot; : 12.5
+Locale.FRANCE, &quot;12.5&quot; : InputMismatchException
+Locale.ROOT,   &quot;12.5&quot; : 12.5
+replace(&#x27;,&#x27;, &#x27;.&#x27;)      : 12.5
+--- 7. Un seul Scanner pour tout le programme
+1er Scanner lit : &quot;Sara&quot;
+2e Scanner      : NoSuchElementException (No line found)
+1er Scanner lit : &quot;Tunis&quot;  (il avait déjà tout mis en mémoire)</pre>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Scanner.html" target="_blank" rel="noopener">java.util.Scanner (Java 21)</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html#parseInt(java.lang.String)" target="_blank" rel="noopener">Integer.parseInt</a></p>
+
+<h2>Questions fréquentes</h2><h3>Le problème existe-t-il avec next() aussi ?</h3><p>Oui : <code>next()</code>, <code>nextInt()</code>, <code>nextDouble()</code>, <code>nextBoolean()</code>… laissent tous la fin de ligne. Seul <code>nextLine()</code> la consomme.</p><h3>Faut-il utiliser BufferedReader à la place ?</h3><p>C'est possible (<code>readLine()</code> lit toujours une ligne entière), mais la solution 2 donne le même résultat avec <code>Scanner</code>.</p><h3>Pourquoi mon programme marche dans l&#x27;IDE et pas chez un ami ?</h3><p>Souvent la virgule décimale : la langue de son système n'est pas la même. Voir la partie 7.</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 21/12/2026 avec le JDK 21 sous Windows 11.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/java-scanner-saute-le-nextline-apres.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="java-exception-in-thread-main.html">Java : « Exception in thread main » — lire la trace et corriger l&#x27;erreur (code à télécharger)</a></li><li><a href="java-comparer-deux-chaines-ou-equals.html">Java : comparer deux chaînes (== ou equals ?) — le piège expliqué, code à télécharger</a></li><li><a href="sql-server-les-donnees-de-chaine-ou-binaires-seraient-tronquees.html">SQL Server : « Les données de chaîne ou binaires seraient tronquées » — trouver la colonne et corriger (code à télécharger)</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>
