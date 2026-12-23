@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C# : IndexOutOfRangeException « L&#x27;index se trouve en dehors des limites du tableau » — 4 causes, 5 corrections (code à télécharger)</title>
+<meta name="description" content="Corriger l&#x27;erreur C# IndexOutOfRangeException « L&#x27;index se trouve en dehors des limites du tableau » (Index was outside the bounds of the array) et ArgumentOutOfRangeException d&#x27;une List : boucle &lt;=, tab[Length], Split, liste vide ; corrections &lt; Length, foreach, ^1, Count. Code testé, gratuit.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/csharp-indexoutofrangeexception-l-index-se-trouve-en-dehors.html">
+<meta property="og:type" content="article"><meta property="og:title" content="C# : IndexOutOfRangeException « L&#x27;index se trouve en dehors des limites du tableau » — 4 causes, 5 corrections (code à télécharger)">
+<meta property="og:description" content="Corriger l&#x27;erreur C# IndexOutOfRangeException « L&#x27;index se trouve en dehors des limites du tableau » (Index was outside the bounds of the array) et ArgumentOutOfRangeException d&#x27;une List : boucle &lt;=, tab[Length], Split, liste vide ; corrections &lt; Length, foreach, ^1, Count. Code testé, gratuit."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/csharp-indexoutofrangeexception-l-index-se-trouve-en-dehors.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "C# : IndexOutOfRangeException « L'index se trouve en dehors des limites du tableau » — 4 causes, 5 corrections", "description": "Corriger l'erreur C# IndexOutOfRangeException « L'index se trouve en dehors des limites du tableau » (Index was outside the bounds of the array) et ArgumentOutOfRangeException d'une List : boucle <=, tab[Length], Split, liste vide ; corrections < Length, foreach, ^1, Count. Code testé, gratuit.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Que veut dire « L'index se trouve en dehors des limites du tableau » ?", "acceptedAnswer": {"@type": "Answer", "text": "Que tu lis ou écris une case qui n'existe pas : un indice négatif, ou supérieur ou égal à la taille du tableau. Les indices vont de 0 à Length - 1. En anglais : « Index was outside the bounds of the array »."}}, {"@type": "Question", "name": "Quelle différence avec ArgumentOutOfRangeException ?", "acceptedAnswer": {"@type": "Answer", "text": "C'est la même erreur pour une List<T> (ou une chaîne avec Substring) : l'indice dépasse Count. On corrige de la même façon."}}, {"@type": "Question", "name": "Pourquoi ça plante seulement avec certains fichiers ?", "acceptedAnswer": {"@type": "Answer", "text": "Parce qu'une ligne a moins de colonnes que les autres (ligne vide en fin de fichier, champ oublié). Vérifie parts.Length avant de lire une colonne."}}, {"@type": "Question", "name": "Comment trouver la ligne fautive ?", "acceptedAnswer": {"@type": "Answer", "text": "Lis la pile d'appels : la première ligne qui pointe vers ton propre fichier, avec son numéro de ligne. En Release, active les fichiers .pdb pour avoir les numéros."}}, {"@type": "Question", "name": "Est-ce la même erreur en VB.NET ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, c'est la même exception .NET. En VB.NET, attention : Dim t(3) crée 4 cases (0 à 3)."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>C# : IndexOutOfRangeException « L&#x27;index se trouve en dehors des limites du tableau » — 4 causes, 5 corrections (code à télécharger)</h1>
+<div class="liens"><a class="second" href="https://youtu.be/QblLCYs47xc" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/csharp/indexoutofrange" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Ton programme C# s'arrête sur <strong>System.IndexOutOfRangeException : L'index se trouve en dehors des limites du tableau</strong> (en anglais : <em>Index was outside the bounds of the array</em>) ? Tu as lu une case qui n'existe pas. Voici les 4 causes qu'on retrouve presque toujours (dont la version <code>List</code> : <em>ArgumentOutOfRangeException</em>), et 5 corrections propres. Exemple complet, testé, à télécharger.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 8 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant</p><p><strong>Matériel :</strong></p><ul><li>SDK .NET 6 ou plus (gratuit)</li><li>Visual Studio, VS Code ou un simple terminal</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/csharp/indexoutofrange" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/QblLCYs47xc" title="C# : IndexOutOfRangeException « L&#x27;index se trouve en dehors des limites du tableau » — 4 causes, 5 corrections (code à télécharger)" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+<h2>1. Ce que veut dire l'erreur</h2>
+<p>En C#, les cases d'un tableau sont numérotées <strong>à partir de 0</strong>. Un tableau de 4 notes a donc les indices
+0, 1, 2 et 3 : <code>notes[4]</code> n'existe pas. Dès que tu lis (ou écris) un indice négatif ou supérieur ou égal à
+<code>Length</code>, .NET lève une <code>IndexOutOfRangeException</code>.</p>
+<div style="background:#eef4fb;border-left:4px solid #1565c0;padding:10px 14px;margin:14px 0;color:#222"><strong>ℹ️ Bon à savoir :</strong> <strong>Tableau ou liste ?</strong> Avec un tableau (<code>int[]</code>, <code>string[]</code>), l'exception est <code>IndexOutOfRangeException</code>. Avec une <code>List&lt;T&gt;</code>, c'est <code>ArgumentOutOfRangeException</code> (« Index was out of range. Must be non-negative and less than the size of the collection »). Même cause, mêmes corrections : pour une liste, on compare à <code>Count</code> au lieu de <code>Length</code>.</div>
+
+<h2>2. Les 4 causes les plus fréquentes</h2>
+<p><strong>A. La boucle va une case trop loin</strong> : <code>&lt;=</code> au lieu de <code>&lt;</code>. Au dernier tour,
+<code>i</code> vaut 4.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Cause A : la boucle va une case trop loin (&lt;= au lieu de &lt;)
+Essayer(&quot;A. boucle i &lt;= Length&quot;, () =&gt;
+{
+    int total = 0;
+    for (int i = 0; i &lt;= notes.Length; i++)   // i vaut 4 au dernier tour : la case 4 n&#x27;existe pas
+        total += notes[i];
+});</pre>
+<p><strong>B. La « dernière case » lue avec <code>notes[notes.Length]</code></strong> : la dernière case est
+<code>Length - 1</code>.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Cause B : compter à partir de 1 (la « dernière case » n&#x27;est pas notes[Length])
+Essayer(&quot;B. dernière case = notes[Length]&quot;, () =&gt;
+{
+    int derniere = notes[notes.Length];        // la dernière case est notes[Length - 1]
+});</pre>
+<p><strong>C. Une ligne de fichier avec une colonne manquante.</strong> <code>Split</code> renvoie autant de morceaux qu'il
+en trouve : si la ligne est incomplète, <code>parts[2]</code> n'existe pas. C'est la cause n° 1 quand on lit un CSV.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Cause C : une ligne de fichier qui a moins de colonnes que prévu
+Essayer(&quot;C. Split avec une colonne manquante&quot;, () =&gt;
+{
+    string ligne = &quot;Durand;Lina&quot;;              // la 3e colonne (la note) est absente
+    string[] parts = ligne.Split(&#x27;;&#x27;);         // parts.Length vaut 2
+    string note = parts[2];
+});</pre>
+<p><strong>D. Une liste vide</strong> (résultat de recherche vide, fichier vide…) lue avec <code>[0]</code> :</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Cause D : une List&lt;T&gt; vide ou trop courte (exception différente, même idée)
+Essayer(&quot;D. List vide&quot;, () =&gt;
+{
+    var inscrits = new List&lt;string&gt;();         // aucun élément
+    string premier = inscrits[0];
+});</pre>
+
+<h2>3. Le résultat : quelle ligne est fautive ?</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">=== 1. Quatre façons de provoquer l&#x27;erreur ===
+A. boucle i &lt;= Length : IndexOutOfRangeException
+   -&gt; Index was outside the bounds of the array.
+B. dernière case = notes[Length] : IndexOutOfRangeException
+   -&gt; Index was outside the bounds of the array.
+C. Split avec une colonne manquante : IndexOutOfRangeException
+   -&gt; Index was outside the bounds of the array.
+D. List vide : ArgumentOutOfRangeException
+   -&gt; Index was out of range. Must be non-negative and less than the size of the collection. (Parameter &#x27;index&#x27;)</pre>
+<p>Dans Visual Studio, l'exception s'arrête sur la ligne fautive. Dans un programme lancé seul, lis la pile d'appels
+(<em>stack trace</em>) : la première ligne qui pointe vers <strong>ton</strong> fichier (<code>Program.cs:line 24</code>, « ligne 24 » en français)
+est la bonne. Survole ensuite l'indice (<code>i</code>) et le tableau (<code>Length</code>) : l'indice est toujours égal
+ou supérieur à la taille.</p>
+
+<h2>4. Les 5 corrections propres</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>&lt;code&gt;i &amp;lt; Length&lt;/code&gt;, jamais &lt;code&gt;&amp;lt;=&lt;/code&gt;</h3><p>La boucle classique va de <code>0</code> à <code>Length - 1</code>. Pour une liste : <code>i &lt; liste.Count</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>&lt;code&gt;foreach&lt;/code&gt; quand tu n&#x27;as pas besoin de l&#x27;indice</h3><p>Aucun indice à gérer, donc aucune erreur possible.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>&lt;code&gt;Length - 1&lt;/code&gt; ou &lt;code&gt;^1&lt;/code&gt; pour la dernière case</h3><p>Depuis C# 8, <code>notes[^1]</code> veut dire « la dernière case » (<code>^2</code> l'avant-dernière). Attention : sur un tableau vide, les deux plantent aussi.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">4</span>Vérifier le nombre de colonnes avant de lire</h3><p><code>if (parts.Length &lt; 3)</code> : on ignore ou on signale la ligne incomplète au lieu de planter au milieu du fichier.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">5</span>Tester &lt;code&gt;Count&lt;/code&gt;, ou &lt;code&gt;FirstOrDefault()&lt;/code&gt; / &lt;code&gt;ElementAtOrDefault()&lt;/code&gt;</h3><p>Ces méthodes LINQ renvoient la valeur par défaut (<code>null</code>, <code>0</code>) au lieu de lever une exception.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">// Correction 1 : &lt; Length (et jamais &lt;=)
+int somme = 0;
+for (int i = 0; i &lt; notes.Length; i++)
+    somme += notes[i];
+Console.WriteLine($&quot;1. for (i &lt; Length)        : somme = {somme}&quot;);
+
+// Correction 2 : foreach, aucun indice à gérer
+int somme2 = 0;
+foreach (int n in notes)
+    somme2 += n;
+Console.WriteLine($&quot;2. foreach                 : somme = {somme2}&quot;);
+
+// Correction 3 : la dernière case avec Length - 1, ou ^1 (index depuis la fin, C# 8+)
+Console.WriteLine($&quot;3. dernière case           : notes[Length - 1] = {notes[notes.Length - 1]}, notes[^1] = {notes[^1]}&quot;);
+
+// Correction 4 : vérifier le nombre de colonnes AVANT de lire
+string[] lignes = { &quot;Martin;Yanis;14&quot;, &quot;Durand;Lina&quot;, &quot;Petit;Sami;11&quot; };
+foreach (string l in lignes)
+{
+    string[] p = l.Split(&#x27;;&#x27;);
+    if (p.Length &lt; 3)
+    {
+        Console.WriteLine($&quot;4. ligne ignorée (colonnes : {p.Length}/3) : « {l} »&quot;);
+        continue;
+    }
+    Console.WriteLine($&quot;4. {p[1]} {p[0]} : {p[2]}&quot;);
+}
+
+// Correction 5 : tester Count (ou utiliser FirstOrDefault / ElementAtOrDefault)
+var vides = new List&lt;string&gt;();
+string premier = vides.Count &gt; 0 ? vides[0] : &quot;(liste vide)&quot;;
+Console.WriteLine($&quot;5. Count &gt; 0 ?             : {premier}&quot;);
+Console.WriteLine($&quot;5. FirstOrDefault()        : {vides.FirstOrDefault() ?? &quot;(null)&quot;}&quot;);
+Console.WriteLine($&quot;5. ElementAtOrDefault(7)   : {notes.ElementAtOrDefault(7)}   &lt;- 0 par défaut pour un int, pas d&#x27;erreur&quot;);</pre>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">=== 2. Les corrections ===
+1. for (i &lt; Length)        : somme = 53
+2. foreach                 : somme = 53
+3. dernière case           : notes[Length - 1] = 17, notes[^1] = 17
+4. Yanis Martin : 14
+4. ligne ignorée (colonnes : 2/3) : « Durand;Lina »
+4. Sami Petit : 11
+5. Count &gt; 0 ?             : (liste vide)
+5. FirstOrDefault()        : (null)
+5. ElementAtOrDefault(7)   : 0   &lt;- 0 par défaut pour un int, pas d&#x27;erreur</pre>
+
+<h2>Ce qu'il ne faut pas faire</h2>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Un try/catch vide autour de la boucle</strong> : l'erreur disparaît, mais ta somme ou ta liste reste incomplète sans que personne ne le sache. Corrige la borne.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Agrandir le tableau « pour être tranquille »</strong> (<code>new int[1000]</code>) : les cases en trop valent 0 et faussent les calculs. Si la taille change, utilise une <code>List&lt;T&gt;</code>.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong><code>ElementAtOrDefault</code> partout</strong> : il évite l'exception, mais un <code>0</code> silencieux peut être pire qu'une erreur (une note de 0 n'est pas une note absente). Réserve-le aux cas où « absent » est normal.</div>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://learn.microsoft.com/fr-fr/dotnet/api/system.indexoutofrangeexception" target="_blank" rel="noopener">Classe IndexOutOfRangeException</a> ·
+<a href="https://learn.microsoft.com/fr-fr/dotnet/api/system.argumentoutofrangeexception" target="_blank" rel="noopener">ArgumentOutOfRangeException</a> ·
+<a href="https://learn.microsoft.com/fr-fr/dotnet/csharp/language-reference/builtin-types/arrays" target="_blank" rel="noopener">Les tableaux en C#</a> ·
+<a href="https://learn.microsoft.com/fr-fr/dotnet/csharp/tutorials/ranges-indexes" target="_blank" rel="noopener">Index et plages (^1)</a> ·
+<a href="https://learn.microsoft.com/fr-fr/dotnet/api/system.linq.enumerable.elementatordefault" target="_blank" rel="noopener">ElementAtOrDefault</a> ·
+<a href="https://dotnet.microsoft.com/download" target="_blank" rel="noopener">Télécharger .NET</a> (Microsoft Learn)</p>
+
+<h2>Questions fréquentes</h2><h3>Que veut dire « L&#x27;index se trouve en dehors des limites du tableau » ?</h3><p>Que tu lis ou écris une case qui n'existe pas : un indice négatif, ou supérieur ou égal à la taille du tableau. Les indices vont de 0 à Length - 1. En anglais : « Index was outside the bounds of the array ».</p><h3>Quelle différence avec ArgumentOutOfRangeException ?</h3><p>C'est la même erreur pour une List&lt;T&gt; (ou une chaîne avec Substring) : l'indice dépasse Count. On corrige de la même façon.</p><h3>Pourquoi ça plante seulement avec certains fichiers ?</h3><p>Parce qu'une ligne a moins de colonnes que les autres (ligne vide en fin de fichier, champ oublié). Vérifie parts.Length avant de lire une colonne.</p><h3>Comment trouver la ligne fautive ?</h3><p>Lis la pile d'appels : la première ligne qui pointe vers ton propre fichier, avec son numéro de ligne. En Release, active les fichiers .pdb pour avoir les numéros.</p><h3>Est-ce la même erreur en VB.NET ?</h3><p>Oui, c'est la même exception .NET. En VB.NET, attention : <code>Dim t(3)</code> crée 4 cases (0 à 3).</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 23/12/2026 avec le SDK .NET 9. Données fictives.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/c-indexoutofrangeexception-lindex-se.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="csharp-lire-et-ecrire-un-fichier-csv-sans-bibliotheque-textfieldparser.html">C# : lire et écrire un fichier CSV sans bibliothèque (TextFieldParser, code à télécharger)</a></li><li><a href="csharp-nullreferenceexception-la-reference-d-objet-n-est-pas-definie.html">C# : NullReferenceException « La référence d&#x27;objet n&#x27;est pas définie à une instance d&#x27;un objet » — 4 causes, 5 corrections (code à télécharger)</a></li><li><a href="csharp-formatexception-le-format-de-la-chaine-d-entree-est-incorrect.html">C# : FormatException « Le format de la chaîne d&#x27;entrée est incorrect » — 4 causes, le piège de la virgule, 5 corrections (code à télécharger)</a></li><li><a href="sql-server-les-donnees-de-chaine-ou-binaires-seraient-tronquees.html">SQL Server : « Les données de chaîne ou binaires seraient tronquées » — trouver la colonne et corriger (code à télécharger)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>
