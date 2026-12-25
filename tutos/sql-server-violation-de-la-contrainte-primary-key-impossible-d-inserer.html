@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Server : « Violation de la contrainte PRIMARY KEY, impossible d&#x27;insérer une clé en double » — trouver le doublon et corriger (code à télécharger)</title>
+<meta name="description" content="Corriger l&#x27;erreur SQL Server 2627 « Violation of PRIMARY KEY constraint, cannot insert duplicate key » (et 2601) : trouver les doublons, NOT EXISTS, mise à jour ou ajout, compteur IDENTITY en retard. Script testé, gratuit.">
+<link rel="canonical" href="https://idiasila2015-web.github.io/outils-gratuits/tutos/sql-server-violation-de-la-contrainte-primary-key-impossible-d-inserer.html">
+<meta property="og:type" content="article"><meta property="og:title" content="SQL Server : « Violation de la contrainte PRIMARY KEY, impossible d&#x27;insérer une clé en double » — trouver le doublon et corriger (code à télécharger)">
+<meta property="og:description" content="Corriger l&#x27;erreur SQL Server 2627 « Violation of PRIMARY KEY constraint, cannot insert duplicate key » (et 2601) : trouver les doublons, NOT EXISTS, mise à jour ou ajout, compteur IDENTITY en retard. Script testé, gratuit."><meta property="og:url" content="https://idiasila2015-web.github.io/outils-gratuits/tutos/sql-server-violation-de-la-contrainte-primary-key-impossible-d-inserer.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tuto{background:#fff;color:#222;border:1px solid var(--bord);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+.tuto pre{white-space:pre;overflow-x:auto;max-width:100%}
+.tuto svg{max-width:100%;height:auto}
+.tuto img{max-width:100%;height:auto}
+.tuto table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+.liens{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.liens a{display:inline-block;padding:8px 14px;border-radius:20px;background:#0f3a73;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.liens a.second{background:#c4302b}
+.liste li{margin:6px 0}
+footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--doux);font-size:14px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "SQL Server : « Violation de la contrainte PRIMARY KEY, impossible d'insérer une clé en double » — trouver le d", "description": "Corriger l'erreur SQL Server 2627 « Violation of PRIMARY KEY constraint, cannot insert duplicate key » (et 2601) : trouver les doublons, NOT EXISTS, mise à jour ou ajout, compteur IDENTITY en retard. Script testé, gratuit.", "inLanguage": "fr", "author": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}, "publisher": {"@type": "Organization", "name": "Mondo Facto", "url": "https://mondo-facto.blogspot.com"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment savoir quelle valeur est en double ?", "acceptedAnswer": {"@type": "Answer", "text": "Elle est entre parenthèses à la fin du message : « Valeur de clé dupliquée : (C001) ». Cherche-la dans la table avec un SELECT … WHERE."}}, {"@type": "Question", "name": "Pourquoi aucune ligne n'est insérée alors qu'une seule est en double ?", "acceptedAnswer": {"@type": "Answer", "text": "Une instruction INSERT est tout ou rien : si une ligne échoue, l'instruction entière est annulée."}}, {"@type": "Question", "name": "J'ai l'erreur 2627 alors que ma colonne est en IDENTITY, pourquoi ?", "acceptedAnswer": {"@type": "Answer", "text": "Le compteur est en retard sur la table. Lance DBCC CHECKIDENT ('dbo.MaTable', RESEED) : il se recale sur le plus grand numéro."}}, {"@type": "Question", "name": "Ma table contient déjà des doublons, que faire ?", "acceptedAnswer": {"@type": "Answer", "text": "Il faut les supprimer avant de créer la clé primaire : garde une ligne par clé avec ROW_NUMBER, après une sauvegarde."}}, {"@type": "Question", "name": "Puis-je réutiliser le code ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : il est sous licence MIT, y compris dans un projet professionnel."}}]}</script>
+</head>
+<body>
+<header><nav>
+    <a class="marque" href="../">Outils gratuits Mondo Facto</a>
+    <a class="lien" href="./">Tutoriels</a>
+    <a class="lien" href="../facturx.html">Créer une Factur-X</a>
+    <a class="lien" href="../tva.html">TVA et marge</a>
+    <a class="lien" href="../siren.html">SIREN / TVA</a></nav></header>
+<main>
+<p class="chapo"><a href="./">Tutoriels</a> › Programmation : exemples de code testés</p>
+<h1>SQL Server : « Violation de la contrainte PRIMARY KEY, impossible d&#x27;insérer une clé en double » — trouver le doublon et corriger (code à télécharger)</h1>
+<div class="liens"><a class="second" href="https://youtu.be/fss3kaJ5QE0" rel="noopener">▶ Voir la vidéo</a><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/sql/sqlserver-cle-en-double" rel="noopener">Code sur GitHub</a></div>
+<article class="tuto">
+
+<p>Ton import ou ton logiciel affiche <strong>« Violation de la contrainte PRIMARY KEY. Impossible d'insérer une clé en double dans l'objet »</strong> (en anglais <em>Cannot insert duplicate key in object</em>) ? Tu essaies d'ajouter une ligne dont le code existe déjà. Voici comment trouver le doublon et corriger sans perdre de données, sur un exemple <strong>fictif</strong>.</p><p style="background:#eef4fb;border-left:4px solid #1565c0;padding:8px 12px;color:#222">⏱️ <strong>Durée :</strong> 15 minutes &nbsp;·&nbsp; 🎯 <strong>Niveau :</strong> débutant à intermédiaire</p><p><strong>Matériel :</strong></p><ul><li>SQL Server (Express gratuit compris)</li><li>SSMS, VS Code ou sqlcmd</li></ul>
+
+<p style="text-align:center;margin:18px 0"><a href="https://github.com/idiasila2015-web/exemples-code/archive/refs/heads/main.zip" target="_blank" rel="noopener" style="display:inline-block;background:#2e7d32;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">⬇ Télécharger le code complet (ZIP, gratuit)</a></p>
+<p style="text-align:center"><a href="https://github.com/idiasila2015-web/exemples-code/tree/main/sql/sqlserver-cle-en-double" target="_blank" rel="noopener">Voir le code sur GitHub</a></p>
+<h2>Le tuto en vidéo</h2><div style="position:relative;padding-bottom:56.25%;height:0;margin:12px 0"><iframe src="https://www.youtube.com/embed/fss3kaJ5QE0" title="SQL Server : « Violation de la contrainte PRIMARY KEY, impossible d&#x27;insérer une clé en double » — trouver le doublon et corriger (code à télécharger)" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+<div style="background:#eef4fb;border-left:4px solid #1565c0;padding:10px 14px;margin:14px 0;color:#222"><strong>ℹ️ Bon à savoir :</strong> <strong>2627 ou 2601 ?</strong> <strong>2627</strong> : la clé viole une <em>contrainte</em> (PRIMARY KEY ou UNIQUE). <strong>2601</strong> : elle viole un <em>index unique</em>. La cause et les corrections sont les mêmes. La valeur en double est écrite entre parenthèses, à la fin du message.</div>
+
+<h2>1. Lancer l'exemple</h2>
+<h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">1</span>Télécharger et décompresser le ZIP</h3><p>puis ouvrir le dossier <code>sql\sqlserver-cle-en-double</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">2</span>Double-cliquer sur lancer.bat</h3><p>il lance <code>cle_en_double.sql</code> avec <code>sqlcmd</code> dans <code>tempdb</code> : rien n'est modifié dans tes bases. Avec SQL Server Express, remplace <code>localhost</code> par <code>localhost\SQLEXPRESS</code>.</p><h3 style="margin-top:22px"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:30px;margin-right:8px">3</span>Ou dans SSMS</h3><p>ouvre <code>cle_en_double.sql</code>, choisis une base de test, puis F5.</p>
+
+<h2>2. L'erreur 2627 : une seule clé en double bloque tout</h2>
+<p>La table <code>Clients_demo</code> contient déjà le client C002, et l'import veut l'ajouter encore une fois. Résultat :
+<strong>aucune</strong> des 4 lignes n'est copiée, même celles qui étaient correctes.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 1. L&#x27;ERREUR 2627 : une seule clé déjà prise et TOUT l&#x27;INSERT est annulé.
+PRINT N&#x27;--- 1. INSERT ... SELECT des 4 lignes importées&#x27;;
+BEGIN TRY
+    INSERT INTO dbo.Clients_demo (Code, Nom, Email)
+    SELECT Code, Nom, Email FROM dbo.Import_demo ORDER BY Ligne;
+END TRY
+BEGIN CATCH
+    PRINT CONCAT(N&#x27;Erreur &#x27;, ERROR_NUMBER(), N&#x27; : &#x27;, ERROR_MESSAGE());
+END CATCH;
+DECLARE @n int = (SELECT COUNT(*) FROM dbo.Clients_demo);
+PRINT CONCAT(N&#x27;Lignes dans Clients_demo : &#x27;, @n, N&#x27;  &lt;- rien n&#x27;&#x27;est ajouté&#x27;);
+
+-- Le même message en français (il dépend de la langue de la connexion) :
+SET LANGUAGE Français;
+BEGIN TRY
+    INSERT INTO dbo.Clients_demo VALUES (&#x27;C001&#x27;, N&#x27;Autre client&#x27;, &#x27;autre@exemple.test&#x27;);
+END TRY
+BEGIN CATCH
+    PRINT CONCAT(N&#x27;Erreur &#x27;, ERROR_NUMBER(), N&#x27; : &#x27;, ERROR_MESSAGE());
+END CATCH;
+SET LANGUAGE us_english;</pre>
+
+<h2>3. L'erreur 2601 : la même chose sur un index unique</h2>
+<p>Ici le code client est nouveau, mais l'e-mail est déjà pris. Le message donne le nom de l'index : c'est lui qui t'indique
+la colonne à regarder.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 2. L&#x27;ERREUR 2601 : même problème, mais sur un index UNIQUE (ici l&#x27;e-mail).
+PRINT N&#x27;--- 2. Code nouveau, mais e-mail déjà pris&#x27;;
+BEGIN TRY
+    INSERT INTO dbo.Clients_demo VALUES (&#x27;C009&#x27;, N&#x27;Nouveau client&#x27;, &#x27;nour@exemple.test&#x27;);
+END TRY
+BEGIN CATCH
+    PRINT CONCAT(N&#x27;Erreur &#x27;, ERROR_NUMBER(), N&#x27; : &#x27;, ERROR_MESSAGE());
+END CATCH;</pre>
+
+<h2>4. Trouver les doublons (aux deux endroits)</h2>
+<p>On oublie souvent le deuxième cas : la clé peut déjà être dans la <strong>table</strong>, mais aussi être répétée
+<strong>dans le fichier importé</strong>.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 3. TROUVER les doublons. Deux endroits à vérifier : la table ET le fichier lui-même.
+PRINT N&#x27;--- 3a. Clés du fichier déjà présentes dans la table&#x27;;
+SELECT i.Ligne, i.Code, c.Nom AS Nom_en_base, i.Nom AS Nom_importe
+FROM dbo.Import_demo AS i
+JOIN dbo.Clients_demo AS c ON c.Code = i.Code;
+
+PRINT N&#x27;--- 3b. Clés répétées dans le fichier&#x27;;
+SELECT UPPER(MIN(Code)) AS Code, COUNT(*) AS Nb, MIN(Ligne) AS Premiere, MAX(Ligne) AS Derniere
+FROM dbo.Import_demo
+GROUP BY Code
+HAVING COUNT(*) &gt; 1;
+--    c003 et C003 sont la MÊME clé : le classement French_CI_AS ignore la casse (CI).</pre>
+<p><code>c003</code> et <code>C003</code> comptent comme la même clé, car le classement <code>French_CI_AS</code> ignore
+les majuscules (CI = <em>case insensitive</em>).</p>
+
+<h2>5. Correction 1 : n'ajouter que ce qui manque</h2>
+<p><code>ROW_NUMBER</code> garde une seule ligne par code (ici la dernière du fichier), et <code>NOT EXISTS</code> écarte les
+codes déjà présents. L'exemple annule ensuite cet essai avec <code>ROLLBACK</code> pour montrer la correction 2.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 4. CORRECTION 1 : n&#x27;ajouter que les clés absentes, une seule fois chacune.
+PRINT N&#x27;--- 4. NOT EXISTS + ROW_NUMBER (essai, puis annulé)&#x27;;
+BEGIN TRANSACTION;
+WITH Tri AS (
+    SELECT UPPER(Code) AS Code, Nom, Email,
+           ROW_NUMBER() OVER (PARTITION BY Code ORDER BY Ligne DESC) AS rn   -- 1 = la dernière ligne
+    FROM dbo.Import_demo
+)
+INSERT INTO dbo.Clients_demo (Code, Nom, Email)
+SELECT t.Code, t.Nom, t.Email
+FROM Tri AS t
+WHERE t.rn = 1
+  AND NOT EXISTS (SELECT 1 FROM dbo.Clients_demo AS c WHERE c.Code = t.Code);
+PRINT CONCAT(N&#x27;Lignes ajoutées : &#x27;, @@ROWCOUNT);
+SELECT Code, Nom FROM dbo.Clients_demo ORDER BY Code;
+ROLLBACK;</pre>
+
+<h2>6. Correction 2 : mettre à jour si la clé existe, sinon ajouter</h2>
+<p>Si le fichier contient des informations plus récentes, on met d'abord à jour les clients connus, puis on ajoute les
+nouveaux. Les options <code>UPDLOCK, HOLDLOCK</code> évitent qu'un autre utilisateur ajoute la même clé entre les deux.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 5. CORRECTION 2 : mettre à jour si la clé existe, sinon insérer (« upsert »).
+PRINT N&#x27;--- 5. UPDATE puis INSERT dans une transaction&#x27;;
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+SELECT UPPER(Code) AS Code, Nom, Email INTO #Propre
+FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY Code ORDER BY Ligne DESC) AS rn FROM dbo.Import_demo) AS x
+WHERE rn = 1;
+
+UPDATE c SET c.Nom = p.Nom, c.Email = p.Email
+FROM dbo.Clients_demo AS c WITH (UPDLOCK, HOLDLOCK)
+JOIN #Propre AS p ON p.Code = c.Code;
+PRINT CONCAT(N&#x27;Mises à jour : &#x27;, @@ROWCOUNT);
+
+INSERT INTO dbo.Clients_demo (Code, Nom, Email)
+SELECT p.Code, p.Nom, p.Email FROM #Propre AS p
+WHERE NOT EXISTS (SELECT 1 FROM dbo.Clients_demo AS c WITH (UPDLOCK, HOLDLOCK) WHERE c.Code = p.Code);
+PRINT CONCAT(N&#x27;Ajouts : &#x27;, @@ROWCOUNT);
+COMMIT;
+SET XACT_ABORT OFF;
+SELECT Code, Nom, Email FROM dbo.Clients_demo ORDER BY Code;</pre>
+
+<h2>7. Le compteur IDENTITY en retard</h2>
+<p>Tu ne fournis pas le numéro, il est automatique, et tu as quand même l'erreur 2627 ? Le compteur est probablement en
+retard sur la table, par exemple après une reprise de données. <code>DBCC CHECKIDENT</code> avec <code>RESEED</code>, sans
+valeur, le recale sur le plus grand numéro existant.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 6. NUMÉRO AUTOMATIQUE : IDENTITY, et le compteur en retard (après une reprise de données).
+PRINT N&#x27;--- 6. Compteur IDENTITY en retard&#x27;;
+CREATE TABLE dbo.Commandes_demo (
+    Id      int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Commandes_demo PRIMARY KEY,
+    Libelle nvarchar(30) NOT NULL
+);
+INSERT INTO dbo.Commandes_demo (Libelle) VALUES (N&#x27;Commande A&#x27;), (N&#x27;Commande B&#x27;), (N&#x27;Commande C&#x27;);
+DBCC CHECKIDENT (N&#x27;dbo.Commandes_demo&#x27;, RESEED, 1) WITH NO_INFOMSGS;    -- on simule le retard
+BEGIN TRY
+    INSERT INTO dbo.Commandes_demo (Libelle) VALUES (N&#x27;Commande D&#x27;);
+END TRY
+BEGIN CATCH
+    PRINT CONCAT(N&#x27;Erreur &#x27;, ERROR_NUMBER(), N&#x27; : &#x27;, ERROR_MESSAGE());
+END CATCH;
+--    Réparation : sans valeur, RESEED recale le compteur sur le plus grand Id de la table.
+DBCC CHECKIDENT (N&#x27;dbo.Commandes_demo&#x27;, RESEED) WITH NO_INFOMSGS;
+INSERT INTO dbo.Commandes_demo (Libelle) VALUES (N&#x27;Commande D&#x27;);
+SELECT Id, Libelle FROM dbo.Commandes_demo ORDER BY Id;</pre>
+
+<h2>8. Le filet de sécurité : TRY … CATCH</h2>
+<p>On affiche un message clair pour 2627 et 2601, et on laisse remonter toutes les autres erreurs avec
+<code>THROW</code>.</p>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">-- 7. FILET DE SÉCURITÉ : deux utilisateurs peuvent insérer la même clé au même instant.
+PRINT N&#x27;--- 7. TRY ... CATCH sur 2627 et 2601&#x27;;
+BEGIN TRY
+    INSERT INTO dbo.Clients_demo VALUES (&#x27;C004&#x27;, N&#x27;Doublon&#x27;, &#x27;doublon@exemple.test&#x27;);
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER() IN (2627, 2601)
+        PRINT N&#x27;Ce client existe déjà : rien n&#x27;&#x27;a été ajouté.&#x27;;
+    ELSE
+        THROW;      -- toute autre erreur doit rester visible
+END CATCH;</pre>
+
+<h2>9. Le résultat</h2>
+<pre style="background:#0b1d42;color:#e8eefc;padding:12px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.45">Changed language setting to us_english.
+--- 1. INSERT ... SELECT des 4 lignes importées
+Erreur 2627 : Violation of PRIMARY KEY constraint &#x27;PK_Clients_demo&#x27;. Cannot insert duplicate key in object &#x27;dbo.Clients_demo&#x27;. The duplicate key value is (C002).
+Lignes dans Clients_demo : 2  &lt;- rien n&#x27;est ajouté
+Le paramètre de langue est passé à Français.
+Erreur 2627 : Violation de la contrainte PRIMARY KEY « PK_Clients_demo ». Impossible d&#x27;insérer une clé en double dans l&#x27;objet « dbo.Clients_demo ». Valeur de clé dupliquée : (C001).
+Changed language setting to us_english.
+--- 2. Code nouveau, mais e-mail déjà pris
+Erreur 2601 : Cannot insert duplicate key row in object &#x27;dbo.Clients_demo&#x27; with unique index &#x27;UX_Clients_demo_Email&#x27;. The duplicate key value is (nour@exemple.test).
+--- 3a. Clés du fichier déjà présentes dans la table
+Ligne Code Nom_en_base Nom_importe
+----- ---- ----------- -----------
+1 C002 Café Yasmine Café Yasmine &amp; Fils
+--- 3b. Clés répétées dans le fichier
+Code Nb Premiere Derniere
+---- -- -------- --------
+C003 2 2 3
+--- 4. NOT EXISTS + ROW_NUMBER (essai, puis annulé)
+Lignes ajoutées : 2
+Code Nom
+---- ---
+C001 Atelier Nour
+C002 Café Yasmine
+C003 Dépôt Karim SARL
+C004 Épicerie Lina
+--- 5. UPDATE puis INSERT dans une transaction
+Mises à jour : 1
+Ajouts : 2
+Code Nom Email
+---- --- -----
+C001 Atelier Nour nour@exemple.test
+C002 Café Yasmine &amp; Fils contact@yasmine.test
+C003 Dépôt Karim SARL karim@exemple.test
+C004 Épicerie Lina lina@exemple.test
+--- 6. Compteur IDENTITY en retard
+Erreur 2627 : Violation of PRIMARY KEY constraint &#x27;PK_Commandes_demo&#x27;. Cannot insert duplicate key in object &#x27;dbo.Commandes_demo&#x27;. The duplicate key value is (2).
+Id Libelle
+-- -------
+1 Commande A
+2 Commande B
+3 Commande C
+4 Commande D
+--- 7. TRY ... CATCH sur 2627 et 2601
+Ce client existe déjà : rien n&#x27;a été ajouté.
+--- Fin : tables de démonstration supprimées</pre>
+
+<h2>Les 4 pièges les plus fréquents</h2>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>SELECT MAX(Id) + 1</strong> pour calculer le prochain numéro : deux utilisateurs peuvent obtenir le même. Utilise <code>IDENTITY</code> ou une <code>SEQUENCE</code>.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Supprimer la clé primaire</strong> pour faire passer l'import : les doublons entrent dans la table et il faudra les nettoyer ensuite.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>IGNORE_DUP_KEY = ON</strong> sur l'index : d'après Microsoft, les lignes en double sont ignorées avec un simple avertissement. Pratique pour un import, dangereux si personne ne lit l'avertissement.</div>
+<div style="background:#fff3e0;border-left:4px solid #e65100;padding:10px 14px;margin:14px 0;color:#222"><strong>⚠️ Attention :</strong> <strong>Dans la base d'un logiciel de gestion</strong> : ne modifie pas ses tables ni ses compteurs à la main. Fais une sauvegarde et contacte l'éditeur.</div>
+
+<h2>Documentation officielle</h2>
+<p><a href="https://learn.microsoft.com/fr-fr/sql/relational-databases/replication/mssql-eng002627" target="_blank" rel="noopener">Erreur 2627 (Microsoft Learn)</a> ·
+<a href="https://learn.microsoft.com/fr-fr/sql/t-sql/database-console-commands/dbcc-checkident-transact-sql" target="_blank" rel="noopener">DBCC CHECKIDENT (Microsoft Learn)</a> ·
+<a href="https://learn.microsoft.com/fr-fr/sql/t-sql/statements/create-index-transact-sql" target="_blank" rel="noopener">CREATE INDEX et IGNORE_DUP_KEY (Microsoft Learn)</a></p>
+
+<h2>Questions fréquentes</h2><h3>Comment savoir quelle valeur est en double ?</h3><p>Elle est entre parenthèses à la fin du message : « Valeur de clé dupliquée : (C001) ». Cherche-la dans la table avec un SELECT … WHERE.</p><h3>Pourquoi aucune ligne n&#x27;est insérée alors qu&#x27;une seule est en double ?</h3><p>Une instruction INSERT est tout ou rien : si une ligne échoue, l'instruction entière est annulée.</p><h3>J&#x27;ai l&#x27;erreur 2627 alors que ma colonne est en IDENTITY, pourquoi ?</h3><p>Le compteur est en retard sur la table. Lance DBCC CHECKIDENT ('dbo.MaTable', RESEED) : il se recale sur le plus grand numéro.</p><h3>Ma table contient déjà des doublons, que faire ?</h3><p>Il faut les supprimer avant de créer la clé primaire : garde une ligne par clé avec ROW_NUMBER, après une sauvegarde.</p><h3>Puis-je réutiliser le code ?</h3><p>Oui : il est sous licence MIT, y compris dans un projet professionnel.</p>
+
+<p style="font-size:90%"><em>Exemple testé le 25/12/2026 avec SQL Server 2022. Données fictives.</em></p>
+<p><em>Schémas réalisés par Mondo Facto. Tutoriel rédigé avec l'aide d'outils automatiques et vérifié avant publication.</em></p><p>D'autres tutoriels pas à pas chaque semaine sur <a href="https://mondo-facto.blogspot.com">Mondo Facto</a>, et des comparatifs en vidéo sur <a href="https://www.youtube.com/@mondofacto">notre chaîne YouTube</a>.</p>
+</article>
+<p class="note">Cet article existe aussi sur le blog <a href="https://mondo-facto.blogspot.com/2026/12/sql-server-violation-de-la-contrainte.html">Mondo Facto</a>.</p>
+<h2>À lire aussi</h2><ul><li><a href="sql-server-les-donnees-de-chaine-ou-binaires-seraient-tronquees.html">SQL Server : « Les données de chaîne ou binaires seraient tronquées » — trouver la colonne et corriger (code à télécharger)</a></li><li><a href="sql-server-la-conversion-d-un-type-de-donnees-varchar-en-type.html">SQL Server : « La conversion d&#x27;un type de données varchar en type de données datetime a créé une valeur hors limites » — la cause et 3 corrections (code à télécharger)</a></li><li><a href="sql-server-supprimer-les-doublons-en-gardant-une-seule-ligne-row.html">SQL Server : supprimer les doublons en gardant une seule ligne (ROW_NUMBER + CTE) — code à télécharger</a></li><li><a href="python-lire-et-ecrire-un-fichier-excel-avec-pandas-et-openpyxl-code.html">Python : lire et écrire un fichier Excel avec pandas et openpyxl (code à télécharger)</a></li></ul>
+</main>
+<footer><p>Tutoriels rédigés avec l'aide d'outils automatiques et vérifiés avant publication.
+Schémas et exemples : données fictives. <a href="./">Tous les tutoriels</a> ·
+<a href="https://www.youtube.com/@mondofacto" rel="noopener">Mondo Facto sur YouTube</a> ·
+<a href="https://github.com/idiasila2015-web/exemples-code" rel="noopener">Exemples de code (GitHub)</a></p></footer>
+</body>
+</html>
